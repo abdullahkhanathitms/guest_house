@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E6DFD5"/>
+      <stop offset="100%" stop-color="#CFC3B4"/>
+    </linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D7CFC4"/>
+      <stop offset="50%" stop-color="#EDE8E0"/>
+      <stop offset="100%" stop-color="#C8BEB1"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C3A582"/>
+      <stop offset="100%" stop-color="#8B6B4A"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Room Backdrop -->
+  <rect width="600" height="310" fill="url(#wall)"/>
+  <rect y="310" width="600" height="110" fill="url(#floor)"/>
+  <!-- Window & Curtains -->
+  <rect x="30" y="30" width="120" height="220" fill="#BFD7EA" opacity="0.75"/>
+  <rect x="20" y="25" width="45" height="260" fill="url(#curtain)"/>
+  <rect x="115" y="25" width="45" height="260" fill="url(#curtain)"/>
+  <!-- Framed Wall Art -->
+  <rect x="235" y="45" width="150" height="90" rx="4" fill="#3B2F2F"/>
+  <rect x="242" y="52" width="136" height="76" fill="#F4EDE4"/>
+  <path d="M250 115 Q290 70 330 105 T370 90" stroke="#173F78" stroke-width="3" fill="none"/>
+  <circle cx="340" cy="74" r="10" fill="#D97706" opacity="0.7"/>
+  <!-- Bedside Lamps & Glow -->
+  <circle cx="185" cy="195" r="55" fill="url(#lampGlow)"/>
+  <circle cx="435" cy="195" r="55" fill="url(#lampGlow)"/>
+  <!-- Nightstands -->
+  <rect x="155" y="235" width="60" height="75" rx="3" fill="#6F4E37"/>
+  <rect x="405" y="235" width="60" height="75" rx="3" fill="#6F4E37"/>
+  <!-- Lamp Shades -->
+  <polygon points="170,210 200,210 194,180 176,180" fill="#FFF8E7"/>
+  <rect x="183" y="210" width="4" height="25" fill="#4A3525"/>
+  <polygon points="420,210 450,210 444,180 426,180" fill="#FFF8E7"/>
+  <rect x="433" y="210" width="4" height="25" fill="#4A3525"/>
+  <!-- Headboard -->
+  <rect x="220" y="155" width="180" height="100" rx="8" fill="#5A3E2B"/>
+  <rect x="228" y="163" width="164" height="84" rx="5" fill="#7B5840"/>
+  <!-- Pillows -->
+  <rect x="235" y="185" width="68" height="36" rx="8" fill="#FFFFFF"/>
+  <rect x="317" y="185" width="68" height="36" rx="8" fill="#FFFFFF"/>
+  <rect x="248" y="196" width="46" height="24" rx="5" fill="#173F78" opacity="0.85"/>
+  <rect x="326" y="196" width="46" height="24" rx="5" fill="#173F78" opacity="0.85"/>
+  <!-- Mattress & Bedding -->
+  <rect x="215" y="220" width="190" height="92" rx="6" fill="#F8FAFC"/>
+  <rect x="215" y="255" width="190" height="57" rx="4" fill="#E2E8F0"/>
+  <rect x="215" y="265" width="190" height="30" fill="#B89B78" opacity="0.85"/>
+  <!-- Bed Base -->
+  <rect x="210" y="305" width="200" height="24" rx="3" fill="#4A3525"/>
+</svg>

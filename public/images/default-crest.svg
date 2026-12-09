@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#173F78"/>
+      <stop offset="100%" stop-color="#2763B3"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Laurel Wreath -->
+  <path d="M24 84 C12 65, 14 40, 28 24 C24 38, 25 62, 34 78 Z" fill="#16A34A" opacity="0.88"/>
+  <path d="M96 84 C108 65, 106 40, 92 24 C96 38, 95 62, 86 78 Z" fill="#16A34A" opacity="0.88"/>
+  <path d="M28 92 C40 104, 80 104, 92 92 C78 97, 42 97, 28 92 Z" fill="#15803D"/>
+  <!-- Crown -->
+  <path d="M40 24 L45 11 L60 19 L75 11 L80 24 Z" fill="url(#goldGrad)" stroke="#92400E" stroke-width="1.5"/>
+  <!-- Shield -->
+  <path d="M32 28 H88 V58 C88 78, 60 94, 60 94 C60 94, 32 78, 32 58 Z" fill="#FFFFFF" stroke="url(#goldGrad)" stroke-width="4"/>
+  <path d="M37 33 H83 V57 C83 73, 60 87, 60 87 C60 87, 37 73, 37 57 Z" fill="url(#shieldGrad)"/>
+  <path d="M37 52 H83 V57 C83 68, 70 78, 60 84 C50 78, 37 68, 37 57 Z" fill="#B91C1C" opacity="0.9"/>
+  <text x="60" y="48" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="14" fill="#FDE68A">KGH</text>
+  <text x="60" y="69" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="10" fill="#FFFFFF">GUEST</text>
+  <text x="60" y="79" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="8" fill="#FDE68A">HOUSE</text>
+</svg>
