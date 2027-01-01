@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Expense Voucher {{ $expense->expense_number }}</title>
+    <link rel="stylesheet" href="{{ asset('vendor/inter/inter.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+    </style>
 </head>
 <body class="p-4" onload="window.print()">
 @php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp

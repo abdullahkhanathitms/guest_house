@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <title>{{ $statement['account']->name }} — Print Ledger Report</title>
+    <link rel="stylesheet" href="{{ asset('vendor/inter/inter.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
     <style>
         @page {
             size: A4 landscape;
             margin: 10mm;
         }
         body {
-            font-family: 'Segoe UI', Arial, sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
             font-size: 11px;
             color: #111111;
             background: #FFFFFF;
@@ -78,9 +80,9 @@
         <span class="text-muted small ms-2">({{ $account->name }})</span>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('ledger.index', request()->query()) }}" class="btn btn-sm btn-light border">Back to Ledger</a>
-        <a href="{{ route('ledger.pdf', request()->query()) }}" class="btn btn-sm btn-outline-danger">Download PDF</a>
-        <button onclick="window.print()" class="btn btn-sm btn-dark">Print Report</button>
+        <a href="{{ route('ledger.index', request()->query()) }}" class="btn btn-sm btn-light border"><i class="fa-solid fa-arrow-left me-1"></i> Back to Ledger</a>
+        <a href="{{ route('ledger.pdf', request()->query()) }}" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-file-pdf me-1"></i> Download PDF</a>
+        <button onclick="window.print()" class="btn btn-sm btn-dark"><i class="fa-solid fa-print me-1"></i> Print Report</button>
     </div>
 </div>
 

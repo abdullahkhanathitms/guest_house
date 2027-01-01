@@ -10,11 +10,14 @@
 @php use App\Support\HotelFormat; $currency = HotelFormat::currency($appSettings['currency_symbol'] ?? 'SAR'); @endphp
 
 <div class="gh-page-header">
-    <div>
-        <h2 class="gh-page-title">Create New Booking</h2>
-        <div class="text-muted small">Booking Reference: <strong>{{ $nextBookingNumber }}</strong> • Supports Hotel Group/PEX and Individual Room Bookings</div>
+    <div class="gh-page-head-left">
+        <div class="gh-page-icon"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i></div>
+        <div>
+            <h2 class="gh-page-title">Create New Booking</h2>
+            <div class="gh-page-subtitle">Booking Reference: <strong>{{ $nextBookingNumber }}</strong> • Supports Hotel Group/PEX and Individual Room Bookings</div>
+        </div>
     </div>
-    <a href="{{ route('bookings.index') }}" class="btn btn-light border"><i class="bi bi-arrow-left me-1"></i> Back to Bookings</a>
+    <a href="{{ route('bookings.index') }}" class="btn btn-light"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Bookings</a>
 </div>
 
 <form action="{{ route('bookings.store') }}" method="POST" id="bookingCreateForm">
@@ -25,9 +28,12 @@
         <!-- Left Main Form -->
         <div class="col-12 col-lg-8">
             <!-- 1. Haji / Guest / Group & Ledger Account -->
-            <div class="gh-card p-3 mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                    <h5 class="fw-bold mb-0" style="color: var(--hotel-primary);">1. Haji Name / Guest &amp; Ledger Account</h5>
+            <div class="gh-card p-3 p-md-4 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
+                    <h5 class="gh-card-title mb-0">
+                        <span class="gh-card-icon"><i class="fa-solid fa-user-check" aria-hidden="true"></i></span>
+                        <span>1. Haji Name / Guest &amp; Ledger Account</span>
+                    </h5>
                     <div class="btn-group btn-group-sm" role="group">
                         <input type="radio" class="btn-check" name="guest_mode" id="modeExisting" value="existing" {{ old('guest_mode', 'existing') === 'existing' ? 'checked' : '' }}>
                         <label class="btn btn-outline-hotel" for="modeExisting">Existing / Direct Label</label>
@@ -38,12 +44,12 @@
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-7">
-                        <label class="form-label small fw-semibold">Haji Name / Description *</label>
+                        <label class="form-label small">Haji Name / Description *</label>
                         <input type="text" name="haji_name_description" id="hajiNameInput" class="form-control" value="{{ old('haji_name_description') }}" placeholder="e.g., ABUBAKAR, M HAMZA NST 45971, 4 QUAD CASH, 7 PEX">
                         <div class="form-text">Displayed directly on Financial Ledger &amp; PDF reports.</div>
                     </div>
                     <div class="col-md-5">
-                        <label class="form-label small fw-semibold">Financial Ledger Account</label>
+                        <label class="form-label small">Financial Ledger Account</label>
                         <select name="ledger_account_id" class="form-select">
                             @foreach($ledgerAccounts as $acc)
                                 <option value="{{ $acc->id }}" {{ old('ledger_account_id', $defaultLedgerAccountId) == $acc->id ? 'selected' : '' }}>
@@ -55,7 +61,7 @@
                 </div>
 
                 <div id="existingGuestSection">
-                    <label class="form-label small fw-semibold">Link Existing Guest / Group Profile <span class="text-muted fw-normal">(Optional if Haji Name / Description entered above)</span></label>
+                    <label class="form-label small">Link Existing Guest / Group Profile <span class="text-muted fw-normal">(Optional if Haji Name / Description entered above)</span></label>
                     <select name="guest_id" id="guest_id" class="form-select">
                         <option value="">-- Auto-Link / Create Group Record from Haji Name --</option>
                         @foreach($guests as $g)
@@ -69,19 +75,19 @@
                 <div id="newGuestSection" style="display: none;">
                     <div class="row g-2">
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Guest / Group Full Name *</label>
+                            <label class="form-label small">Guest / Group Full Name *</label>
                             <input type="text" name="new_guest_name" class="form-control" value="{{ old('new_guest_name') }}">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Contact Phone (Optional)</label>
+                            <label class="form-label small">Contact Phone (Optional)</label>
                             <input type="text" name="new_guest_phone" class="form-control" value="{{ old('new_guest_phone') }}">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Father / Husband Name</label>
+                            <label class="form-label small">Father / Husband Name</label>
                             <input type="text" name="new_guest_father" class="form-control" value="{{ old('new_guest_father') }}">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-semibold">CNIC / Passport</label>
+                            <label class="form-label small">CNIC / Passport</label>
                             <input type="text" name="new_guest_cnic" class="form-control" value="{{ old('new_guest_cnic') }}">
                         </div>
                         <div class="col-md-4 d-flex align-items-end">
@@ -91,7 +97,7 @@
                             </div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-semibold">Address</label>
+                            <label class="form-label small">Address</label>
                             <input type="text" name="new_guest_address" class="form-control" value="{{ old('new_guest_address') }}">
                         </div>
                     </div>
@@ -99,11 +105,14 @@
             </div>
 
             <!-- 2. Hotel, Dates, Room Info & Pricing -->
-            <div class="gh-card p-3 mb-3">
-                <h5 class="fw-bold mb-3 pb-2 border-bottom" style="color: var(--hotel-primary);">2. Hotel, Stay Dates &amp; Room Information</h5>
+            <div class="gh-card p-3 p-md-4 mb-3">
+                <div class="gh-section-heading mb-3">
+                    <i class="fa-solid fa-hotel" aria-hidden="true"></i>
+                    <span>2. Hotel, Stay Dates &amp; Room Information</span>
+                </div>
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Hotel Name</label>
+                        <label class="form-label small">Hotel Name</label>
                         <select name="hotel_id" id="hotelSelect" class="form-select">
                             <option value="">-- Select Hotel --</option>
                             @foreach($hotels as $ht)
@@ -112,15 +121,15 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Voucher #</label>
+                        <label class="form-label small">Voucher #</label>
                         <input type="text" name="voucher_number" class="form-control" value="{{ old('voucher_number') }}" placeholder="e.g., 14307, ISL 56895">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Booking Date *</label>
+                        <label class="form-label small">Booking Date *</label>
                         <input type="date" name="booking_date" class="form-control" value="{{ old('booking_date', now()->toDateString()) }}" required>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Type</label>
+                        <label class="form-label small">Type</label>
                         <select name="booking_type" class="form-select" required>
                             <option value="advance" {{ old('booking_type') === 'advance' ? 'selected' : '' }}>Advance</option>
                             <option value="walk_in" {{ old('booking_type') === 'walk_in' ? 'selected' : '' }}>Walk-In</option>
@@ -128,15 +137,15 @@
                     </div>
 
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Check-In Date *</label>
+                        <label class="form-label small">Check-In Date *</label>
                         <input type="date" name="check_in_date" id="checkInDate" class="form-control" value="{{ old('check_in_date', now()->toDateString()) }}" required>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Check-Out Date *</label>
+                        <label class="form-label small">Check-Out Date *</label>
                         <input type="date" name="check_out_date" id="checkOutDate" class="form-control" value="{{ old('check_out_date', now()->addDays(6)->toDateString()) }}" required>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Room Info *</label>
+                        <label class="form-label small">Room Info *</label>
                         <input type="text" name="room_info" id="roomInfoInput" list="roomInfoPresets" class="form-control" value="{{ old('room_info') }}" placeholder="e.g., 2 ROOM, 1 PEX, 7 PEX, 4 ROOM" required>
                         <datalist id="roomInfoPresets">
                             <option value="1 PEX">
@@ -149,7 +158,7 @@
                         </datalist>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Assign Physical Room <span class="text-muted fw-normal">(Optional)</span></label>
+                        <label class="form-label small">Assign Physical Room <span class="text-muted fw-normal">(Optional)</span></label>
                         <select name="room_id" id="roomSelect" class="form-select">
                             <option value="">-- Group / No Specific Room --</option>
                             @foreach($rooms as $room)
@@ -166,19 +175,19 @@
                     </div>
 
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Persons *</label>
+                        <label class="form-label small">Persons *</label>
                         <input type="number" name="persons" id="personsInput" class="form-control calc-field" value="{{ old('persons', 2) }}" min="1" required>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Nights</label>
+                        <label class="form-label small">Nights</label>
                         <input type="number" id="nightsDisplay" class="form-control bg-light fw-bold" value="6" readonly>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Rate ({{ $currency }}) *</label>
+                        <label class="form-label small">Rate ({{ $currency }}) *</label>
                         <input type="number" step="0.01" name="room_price_per_night" id="roomPrice" class="form-control calc-field" value="{{ old('room_price_per_night', 60) }}" min="0" required>
                     </div>
                     <div class="col-md-5">
-                        <label class="form-label small fw-semibold">Rate Calculation Mode</label>
+                        <label class="form-label small">Rate Calculation Mode</label>
                         <select name="pricing_mode" id="pricingMode" class="form-select calc-field">
                             <option value="per_person" {{ old('pricing_mode', 'per_person') === 'per_person' ? 'selected' : '' }}>Per Person (Persons × Nights × Rate)</option>
                             <option value="per_room" {{ old('pricing_mode') === 'per_room' ? 'selected' : '' }}>Per Room (Nights × Rate)</option>
@@ -186,36 +195,39 @@
                     </div>
 
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Manual Receivable Override</label>
+                        <label class="form-label small">Manual Receivable Override</label>
                         <input type="number" step="0.01" name="manual_receivable_override" id="manualOverride" class="form-control calc-field" value="{{ old('manual_receivable_override') }}" min="0" placeholder="Leave blank for auto">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Discount ({{ $currency }})</label>
+                        <label class="form-label small">Discount ({{ $currency }})</label>
                         <input type="number" step="0.01" name="discount_amount" id="discountAmount" class="form-control calc-field" value="{{ old('discount_amount', 0) }}" min="0">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Tax (%)</label>
+                        <label class="form-label small">Tax (%)</label>
                         <input type="number" step="0.01" name="tax_percentage" id="taxPercent" class="form-control calc-field" value="{{ old('tax_percentage', $defaultTax) }}" min="0" max="100">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Extra Beds</label>
+                        <label class="form-label small">Extra Beds</label>
                         <input type="number" name="extra_beds" id="extraBeds" class="form-control calc-field" value="{{ old('extra_beds', 0) }}" min="0">
                         <input type="hidden" name="extra_bed_charges" id="extraBedCharges" value="{{ old('extra_bed_charges', 0) }}">
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label small fw-semibold">Remarks</label>
+                        <label class="form-label small">Remarks</label>
                         <input type="text" name="remarks" class="form-control" value="{{ old('remarks') }}" placeholder="Ledger remarks, special arrangements, notes...">
                     </div>
                 </div>
             </div>
 
             <!-- 3. Additional Services -->
-            <div class="gh-card p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h5 class="fw-bold mb-0" style="color: var(--hotel-primary);">3. Additional Services (Optional)</h5>
+            <div class="gh-card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <h5 class="gh-card-title mb-0">
+                        <span class="gh-card-icon"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i></span>
+                        <span>3. Additional Services (Optional)</span>
+                    </h5>
                     <button type="button" class="btn btn-sm btn-outline-hotel" id="addServiceRowBtn">
-                        <i class="bi bi-plus-lg me-1"></i> Add Service
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Add Service
                     </button>
                 </div>
                 <div id="servicesContainer"></div>
@@ -224,8 +236,11 @@
 
         <!-- Right Live Summary -->
         <div class="col-12 col-lg-4">
-            <div class="gh-card p-3 sticky-top" style="top: 85px;">
-                <h5 class="fw-bold mb-3 pb-2 border-bottom" style="color: var(--hotel-primary);">Booking &amp; Financial Summary</h5>
+            <div class="gh-card p-3 p-md-4 sticky-top" style="top: 86px;">
+                <div class="gh-section-heading mb-3">
+                    <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+                    <span>Booking &amp; Financial Summary</span>
+                </div>
 
                 <div class="d-flex justify-content-between py-1 small">
                     <span class="text-muted">Formula</span>
@@ -233,37 +248,37 @@
                 </div>
                 <div class="d-flex justify-content-between py-1 small">
                     <span class="text-muted">Accommodation Charge</span>
-                    <strong id="sumRent">{{ $currency }} 0.00</strong>
+                    <strong id="sumRent" class="tabular-nums">{{ $currency }} 0.00</strong>
                 </div>
                 <div class="d-flex justify-content-between py-1 small">
                     <span class="text-muted">Additional Services</span>
-                    <strong id="sumServices">{{ $currency }} 0.00</strong>
+                    <strong id="sumServices" class="tabular-nums">{{ $currency }} 0.00</strong>
                 </div>
                 <div class="d-flex justify-content-between py-1 small">
                     <span class="text-muted">Discount</span>
-                    <strong class="text-danger" id="sumDiscount">- {{ $currency }} 0.00</strong>
+                    <strong class="text-danger tabular-nums" id="sumDiscount">- {{ $currency }} 0.00</strong>
                 </div>
                 <div class="d-flex justify-content-between py-1 small">
                     <span class="text-muted">Tax</span>
-                    <strong id="sumTax">{{ $currency }} 0.00</strong>
+                    <strong id="sumTax" class="tabular-nums">{{ $currency }} 0.00</strong>
                 </div>
                 <hr>
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="fw-bold fs-6">Receivable Amount</span>
-                    <span class="fw-bold fs-5" style="color: var(--hotel-primary);" id="sumTotal">{{ $currency }} 0.00</span>
+                    <span class="fw-bold fs-5 tabular-nums" style="color: var(--hotel-primary);" id="sumTotal">{{ $currency }} 0.00</span>
                 </div>
 
-                <div class="p-3 rounded border mb-3" style="background: var(--hotel-ivory);">
+                <div class="p-3 rounded-3 border mb-3" style="background: var(--hotel-surface-soft);">
                     <div class="mb-2">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label small fw-semibold mb-0">Amount Received ({{ $currency }})</label>
-                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="settleFullBtn" style="color: var(--hotel-bronze-dark); font-size: 0.75rem;">Match Receivable (Cash)</button>
+                            <label class="form-label small mb-0">Amount Received ({{ $currency }})</label>
+                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="settleFullBtn" style="color: var(--hotel-bronze-dark); font-size: 0.76rem; min-height: auto;">Match Receivable (Cash)</button>
                         </div>
                         <input type="number" step="0.01" name="advance_payment" id="advancePayment" class="form-control calc-field" value="{{ old('advance_payment', 0) }}" min="0">
                         <div class="form-text" style="font-size: 0.72rem;">Enter 0 for credit booking, or full amount for cash settlement (e.g. 4 QUAD CASH).</div>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small fw-semibold">Payment Method</label>
+                        <label class="form-label small">Payment Method</label>
                         <select name="payment_method" class="form-select">
                             <option value="cash">Cash</option>
                             <option value="bank_transfer">Bank Transfer</option>
@@ -272,18 +287,19 @@
                         </select>
                     </div>
                     <div class="mb-0">
-                        <label class="form-label small fw-semibold">Payment Reference</label>
+                        <label class="form-label small">Payment Reference</label>
                         <input type="text" name="payment_reference" class="form-control" placeholder="Optional">
                     </div>
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="fw-semibold">Booking Net Balance</span>
-                    <span class="fw-bold fs-5 text-danger" id="sumBalance">{{ $currency }} 0.00</span>
+                    <span class="fw-bold fs-5 text-danger tabular-nums" id="sumBalance">{{ $currency }} 0.00</span>
                 </div>
 
-                <button type="submit" class="btn btn-hotel w-100 py-2 fw-semibold">
-                    <i class="bi bi-check-circle me-1"></i> Save Booking &amp; Post to Ledger
+                <button type="submit" class="btn btn-hotel btn-lg w-100">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <span>Save Booking &amp; Post to Ledger</span>
                 </button>
             </div>
         </div>
@@ -433,7 +449,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="col-md-5"><input type="text" name="services[${idx}][service_name]" class="form-control form-control-sm" placeholder="Service name" required></div>
             <div class="col-md-2"><input type="number" name="services[${idx}][quantity]" class="form-control form-control-sm srv-qty" value="1" min="1" required></div>
             <div class="col-md-3"><input type="number" step="0.01" name="services[${idx}][unit_price]" class="form-control form-control-sm srv-price" value="0" min="0" required></div>
-            <div class="col-md-2 text-end"><button type="button" class="btn btn-sm btn-outline-danger remove-srv"><i class="bi bi-trash"></i></button></div>
+            <div class="col-md-2 text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-icon-action remove-srv"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
         `;
         row.querySelector('.srv-qty').addEventListener('input', calculateTotals);
         row.querySelector('.srv-price').addEventListener('input', calculateTotals);

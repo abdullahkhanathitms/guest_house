@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>Print {{ $invoice->invoice_number }}</title>
+    <link rel="stylesheet" href="{{ asset('vendor/inter/inter.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
     <style>
-        body { background: #fff; font-size: 13px; padding: 24px; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: #fff; font-size: 13px; padding: 24px; }
         @media print { .no-print { display: none; } body { padding: 0; } }
     </style>
 </head>

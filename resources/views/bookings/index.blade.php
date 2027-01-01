@@ -6,34 +6,78 @@
 @php use App\Support\HotelFormat; $currency = HotelFormat::currency($appSettings['currency_symbol'] ?? 'SAR'); @endphp
 
 <div class="gh-page-header">
-    <div>
-        <h2 class="gh-page-title">Booking &amp; Reservation Management</h2>
-        <div class="text-muted small">Manage hotel reservations, group/PEX stays, check-ins, check-outs, and receivables</div>
+    <div class="gh-page-head-left">
+        <div class="gh-page-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></div>
+        <div>
+            <h2 class="gh-page-title">Booking &amp; Reservation Management</h2>
+            <div class="gh-page-subtitle">Manage hotel reservations, group/PEX stays, check-ins, check-outs, and receivables</div>
+        </div>
     </div>
     @permission('bookings.create')
     <a href="{{ route('bookings.create') }}" class="btn btn-hotel">
-        <i class="bi bi-calendar-plus me-1"></i> New Booking
+        <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
+        <span>New Booking</span>
     </a>
     @endpermission
 </div>
 
 <!-- Summary Strip -->
 <div class="row g-3 mb-3">
-    <div class="col-6 col-md-3"><div class="gh-card p-3"><div class="small text-muted">Reserved</div><div class="fs-4 fw-bold text-warning">{{ $stats['reserved'] }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="gh-card p-3"><div class="small text-muted">Checked In</div><div class="fs-4 fw-bold text-success">{{ $stats['checked_in'] }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="gh-card p-3"><div class="small text-muted">Checked Out</div><div class="fs-4 fw-bold" style="color: var(--hotel-primary);">{{ $stats['checked_out'] }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="gh-card p-3"><div class="small text-muted">Cancelled</div><div class="fs-4 fw-bold text-danger">{{ $stats['cancelled'] }}</div></div></div>
+    <div class="col-6 col-md-3">
+        <div class="gh-kpi-card accent-amber">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon amber"><i class="fa-solid fa-clock" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value text-warning">{{ $stats['reserved'] }}</div>
+                    <div class="gh-kpi-label">Reserved</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gh-kpi-card accent-green">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon green"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value text-success">{{ $stats['checked_in'] }}</div>
+                    <div class="gh-kpi-label">Checked In</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gh-kpi-card accent-brown">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon brown"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value">{{ $stats['checked_out'] }}</div>
+                    <div class="gh-kpi-label">Checked Out</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gh-kpi-card accent-danger">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon danger"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value text-danger">{{ $stats['cancelled'] }}</div>
+                    <div class="gh-kpi-label">Cancelled</div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Search & Filters -->
 <div class="gh-card p-3 mb-3">
     <form method="GET" action="{{ route('bookings.index') }}" class="row g-2 align-items-end">
         <div class="col-md-3">
-            <label class="form-label small fw-semibold">Search</label>
+            <label class="form-label small">Search</label>
             <input type="text" name="search" value="{{ request('search') }}" class="form-control form-control-sm" placeholder="Haji name, Voucher #, Booking ID, Room Info...">
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-semibold">Hotel</label>
+            <label class="form-label small">Hotel</label>
             <select name="hotel_id" class="form-select form-select-sm">
                 <option value="">All Hotels</option>
                 @foreach($hotels as $ht)
@@ -42,7 +86,7 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-semibold">Status</label>
+            <label class="form-label small">Status</label>
             <select name="status" class="form-select form-select-sm">
                 <option value="">All Statuses</option>
                 <option value="reserved" {{ request('status') === 'reserved' ? 'selected' : '' }}>Reserved</option>
@@ -52,15 +96,15 @@
             </select>
         </div>
         <div class="col-md-1">
-            <label class="form-label small fw-semibold">From</label>
+            <label class="form-label small">From</label>
             <input type="date" name="from_date" value="{{ request('from_date') }}" class="form-control form-control-sm">
         </div>
         <div class="col-md-1">
-            <label class="form-label small fw-semibold">To</label>
+            <label class="form-label small">To</label>
             <input type="date" name="to_date" value="{{ request('to_date') }}" class="form-control form-control-sm">
         </div>
         <div class="col-md-1">
-            <label class="form-label small fw-semibold">Sort</label>
+            <label class="form-label small">Sort</label>
             <select name="sort" class="form-select form-select-sm">
                 <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Latest</option>
                 <option value="booking_date" {{ request('sort') === 'booking_date' ? 'selected' : '' }}>Date</option>
@@ -69,14 +113,20 @@
             </select>
         </div>
         <div class="col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-sm btn-hotel flex-grow-1"><i class="bi bi-search me-1"></i> Filter</button>
-            <a href="{{ route('bookings.index') }}" class="btn btn-sm btn-light border">Clear</a>
+            <button type="submit" class="btn btn-sm btn-hotel flex-grow-1"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Filter</button>
+            <a href="{{ route('bookings.index') }}" class="btn btn-sm btn-light">Clear</a>
         </div>
     </form>
 </div>
 
 <!-- Bookings Table -->
 <div class="gh-card">
+    <div class="gh-card-header">
+        <h6 class="gh-card-title">
+            <span class="gh-card-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
+            <span>Booking Register</span>
+        </h6>
+    </div>
     <div class="table-responsive">
         <table class="table gh-table">
             <thead>
@@ -107,7 +157,7 @@
                             {{ $booking->voucher_number ?: $booking->booking_number }}
                         </a>
                         @if($booking->voucher_number)
-                            <div class="text-muted fw-normal" style="font-size: 0.7rem;">{{ $booking->booking_number }}</div>
+                            <div class="text-muted fw-normal" style="font-size: 0.72rem;">{{ $booking->booking_number }}</div>
                         @endif
                     </td>
                     <td>
@@ -136,29 +186,35 @@
                         </span>
                     </td>
                     <td class="text-end text-nowrap">
-                        <a href="{{ route('bookings.show', $booking) }}" class="btn btn-sm btn-outline-hotel" title="View Details">
-                            <i class="bi bi-eye"></i>
-                        </a>
-                        @if(in_array($booking->status, ['reserved', 'checked_in']))
-                            @permission('bookings.edit')
-                            <a href="{{ route('bookings.edit', $booking) }}" class="btn btn-sm btn-beige" title="Edit"><i class="bi bi-pencil"></i></a>
-                            @endpermission
-                        @endif
-                        @if($booking->status === 'reserved')
-                            @permission('bookings.checkin_checkout')
-                            <form action="{{ route('bookings.check-in', $booking) }}" method="POST" class="d-inline">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-success" title="Check In"><i class="bi bi-box-arrow-in-right"></i></button>
-                            </form>
-                            @endpermission
-                        @endif
+                        <div class="d-inline-flex gap-1">
+                            <a href="{{ route('bookings.show', $booking) }}" class="btn btn-sm btn-outline-hotel btn-icon-action" title="View Details">
+                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                            </a>
+                            @if(in_array($booking->status, ['reserved', 'checked_in']))
+                                @permission('bookings.edit')
+                                <a href="{{ route('bookings.edit', $booking) }}" class="btn btn-sm btn-beige btn-icon-action" title="Edit">
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                </a>
+                                @endpermission
+                            @endif
+                            @if($booking->status === 'reserved')
+                                @permission('bookings.checkin_checkout')
+                                <form action="{{ route('bookings.check-in', $booking) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-success btn-icon-action" title="Check In">
+                                        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                                @endpermission
+                            @endif
+                        </div>
                     </td>
                 </tr>
             @empty
                 <tr>
                     <td colspan="15">
                         <div class="hotel-empty-state">
-                            <i class="bi bi-calendar-x"></i>
+                            <i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i>
                             <div class="fw-semibold">No bookings match your filters.</div>
                         </div>
                     </td>

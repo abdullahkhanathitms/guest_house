@@ -2,23 +2,30 @@
 
 @section('title', 'Staff Attendance')
 
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('staff.index') }}">Staff</a></li>
+@endsection
+
 @section('content')
 <div class="gh-page-header">
-    <div>
-        <h2 class="gh-page-title">Daily &amp; Monthly Staff Attendance</h2>
-        <div class="text-muted small">Mark attendance for {{ $date }} and review monthly summary ({{ $month }})</div>
+    <div class="gh-page-head-left">
+        <div class="gh-page-icon"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></div>
+        <div>
+            <h2 class="gh-page-title">Daily &amp; Monthly Staff Attendance</h2>
+            <div class="gh-page-subtitle">Mark attendance for {{ $date }} and review monthly summary ({{ $month }})</div>
+        </div>
     </div>
-    <div class="d-flex gap-2">
-        <form method="GET" action="{{ route('staff.attendance') }}" class="d-flex gap-2">
-            <input type="date" name="date" value="{{ $date }}" class="form-control form-control-sm">
-            <input type="month" name="month" value="{{ $month }}" class="form-control form-control-sm">
-            <button type="submit" class="btn btn-sm btn-navy">Load</button>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <form method="GET" action="{{ route('staff.attendance') }}" class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="date" name="date" value="{{ $date }}" class="form-control form-control-sm" style="width: auto;">
+            <input type="month" name="month" value="{{ $month }}" class="form-control form-control-sm" style="width: auto;">
+            <button type="submit" class="btn btn-sm btn-hotel"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Load</button>
         </form>
-        <a href="{{ route('staff.index') }}" class="btn btn-sm btn-light border">Back to Staff</a>
+        <a href="{{ route('staff.index') }}" class="btn btn-sm btn-light"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Staff</a>
     </div>
 </div>
 
-<div class="gh-card p-3 mb-3">
+<div class="gh-card p-3 p-md-4 mb-3">
     <form action="{{ route('staff.attendance.save') }}" method="POST">
         @csrf
         <input type="hidden" name="attendance_date" value="{{ $date }}">
@@ -56,8 +63,8 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-3 text-end">
-            <button type="submit" class="btn btn-navy"><i class="bi bi-check2-circle me-1"></i> Save Attendance for {{ $date }}</button>
+        <div class="mt-3 pt-3 border-top text-end">
+            <button type="submit" class="btn btn-hotel"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Save Attendance for {{ $date }}</button>
         </div>
     </form>
 </div>

@@ -6,32 +6,95 @@
 @php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
 
 <div class="gh-page-header no-print">
-    <div>
-        <h2 class="gh-page-title">{{ $reportTitle }}</h2>
-        <div class="text-muted small">Period: {{ $fromDate }} to {{ $toDate }}</div>
+    <div class="gh-page-head-left">
+        <div class="gh-page-icon"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></div>
+        <div>
+            <h2 class="gh-page-title">{{ $reportTitle }}</h2>
+            <div class="gh-page-subtitle">Period: {{ $fromDate }} to {{ $toDate }}</div>
+        </div>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <button onclick="window.print()" class="btn btn-outline-navy"><i class="bi bi-printer me-1"></i> Print</button>
-        <a href="{{ route('reports.pdf', request()->query()) }}" class="btn btn-outline-danger"><i class="bi bi-file-pdf me-1"></i> Export PDF</a>
-        <a href="{{ route('reports.excel', request()->query()) }}" class="btn btn-success"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel</a>
+        <button onclick="window.print()" class="btn btn-outline-hotel"><i class="fa-solid fa-print" aria-hidden="true"></i> Print</button>
+        <a href="{{ route('reports.pdf', request()->query()) }}" class="btn btn-outline-danger"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Export PDF</a>
+        <a href="{{ route('reports.excel', request()->query()) }}" class="btn btn-success"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Export Excel</a>
     </div>
 </div>
 
 <!-- Financial Overview Strip -->
 <div class="row g-3 mb-3">
-    <div class="col-6 col-md-4 col-xl-2"><div class="gh-card p-3"><div class="small text-muted">Recognized Revenue</div><div class="fw-bold text-primary">{{ $currency }} {{ number_format($recognizedRevenue, 0) }}</div></div></div>
-    <div class="col-6 col-md-4 col-xl-2"><div class="gh-card p-3"><div class="small text-muted">Actual Collections</div><div class="fw-bold text-success">{{ $currency }} {{ number_format($actualCollections, 0) }}</div></div></div>
-    <div class="col-6 col-md-4 col-xl-2"><div class="gh-card p-3"><div class="small text-muted">Advance Payments</div><div class="fw-bold">{{ $currency }} {{ number_format($advanceTotal, 0) }}</div></div></div>
-    <div class="col-6 col-md-4 col-xl-2"><div class="gh-card p-3"><div class="small text-muted">Total Expenses</div><div class="fw-bold text-danger">{{ $currency }} {{ number_format($totalExpenses, 0) }}</div></div></div>
-    <div class="col-6 col-md-4 col-xl-2"><div class="gh-card p-3"><div class="small text-muted">Net Profit</div><div class="fw-bold {{ $netProfit >= 0 ? 'text-success' : 'text-danger' }}">{{ $currency }} {{ number_format($netProfit, 0) }}</div></div></div>
-    <div class="col-6 col-md-4 col-xl-2"><div class="gh-card p-3"><div class="small text-muted">Outstanding Bal.</div><div class="fw-bold text-warning">{{ $currency }} {{ number_format($outstandingTotal, 0) }}</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="gh-kpi-card accent-blue">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon blue"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value fs-6 text-primary">{{ $currency }} {{ number_format($recognizedRevenue, 0) }}</div>
+                    <div class="gh-kpi-label">Recognized Revenue</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="gh-kpi-card accent-green">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon green"><i class="fa-solid fa-coins" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value fs-6 text-success">{{ $currency }} {{ number_format($actualCollections, 0) }}</div>
+                    <div class="gh-kpi-label">Actual Collections</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="gh-kpi-card accent-bronze">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon bronze"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value fs-6">{{ $currency }} {{ number_format($advanceTotal, 0) }}</div>
+                    <div class="gh-kpi-label">Advance Payments</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="gh-kpi-card accent-danger">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon danger"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value fs-6 text-danger">{{ $currency }} {{ number_format($totalExpenses, 0) }}</div>
+                    <div class="gh-kpi-label">Total Expenses</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="gh-kpi-card {{ $netProfit >= 0 ? 'accent-green' : 'accent-danger' }}">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon {{ $netProfit >= 0 ? 'green' : 'danger' }}"><i class="fa-solid fa-wallet" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value fs-6 {{ $netProfit >= 0 ? 'text-success' : 'text-danger' }}">{{ $currency }} {{ number_format($netProfit, 0) }}</div>
+                    <div class="gh-kpi-label">Net Profit</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="gh-kpi-card accent-amber">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon amber"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value fs-6 text-warning">{{ $currency }} {{ number_format($outstandingTotal, 0) }}</div>
+                    <div class="gh-kpi-label">Outstanding Bal.</div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Report Selector & Filters -->
 <div class="gh-card p-3 mb-3 no-print">
     <form method="GET" action="{{ route('reports.index') }}" class="row g-2 align-items-end">
         <div class="col-md-3">
-            <label class="small fw-semibold">Report Type</label>
+            <label class="form-label small">Report Type</label>
             <select name="type" class="form-select form-select-sm">
                 <option value="revenue_daily" {{ $reportType === 'revenue_daily' ? 'selected' : '' }}>Daily Revenue Report</option>
                 <option value="revenue_weekly" {{ $reportType === 'revenue_weekly' ? 'selected' : '' }}>Weekly Revenue Report</option>
@@ -52,10 +115,10 @@
                 <option value="guest_history" {{ $reportType === 'guest_history' ? 'selected' : '' }}>Guest Booking History</option>
             </select>
         </div>
-        <div class="col-md-2"><label class="small fw-semibold">From Date</label><input type="date" name="from_date" value="{{ $fromDate }}" class="form-control form-control-sm"></div>
-        <div class="col-md-2"><label class="small fw-semibold">To Date</label><input type="date" name="to_date" value="{{ $toDate }}" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small">From Date</label><input type="date" name="from_date" value="{{ $fromDate }}" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small">To Date</label><input type="date" name="to_date" value="{{ $toDate }}" class="form-control form-control-sm"></div>
         <div class="col-md-2">
-            <label class="small fw-semibold">Room</label>
+            <label class="form-label small">Room</label>
             <select name="room_id" class="form-select form-select-sm">
                 <option value="">All Rooms</option>
                 @foreach($rooms as $r)
@@ -64,7 +127,7 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="small fw-semibold">Payment Method</label>
+            <label class="form-label small">Payment Method</label>
             <select name="payment_method" class="form-select form-select-sm">
                 <option value="">All Methods</option>
                 @foreach(['cash', 'bank_transfer', 'jazzcash', 'easypaisa'] as $m)
@@ -73,7 +136,7 @@
             </select>
         </div>
         <div class="col-md-1">
-            <button type="submit" class="btn btn-sm btn-navy w-100">Run</button>
+            <button type="submit" class="btn btn-sm btn-hotel w-100">Run</button>
         </div>
     </form>
 </div>
@@ -81,7 +144,10 @@
 <!-- Report Table -->
 <div class="gh-card">
     <div class="gh-card-header">
-        <h6 class="gh-card-title">{{ $reportTitle }} ({{ count($tableRows) }} rows)</h6>
+        <h6 class="gh-card-title">
+            <span class="gh-card-icon"><i class="fa-solid fa-table-list" aria-hidden="true"></i></span>
+            <span>{{ $reportTitle }} ({{ count($tableRows) }} rows)</span>
+        </h6>
     </div>
     <div class="table-responsive">
         <table class="table gh-table">

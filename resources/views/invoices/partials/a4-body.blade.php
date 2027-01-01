@@ -2,7 +2,7 @@
 
 <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
     <div>
-        <h3 class="fw-bold mb-1" style="font-family: Georgia, serif; color: #211812;">
+        <h3 class="fw-bold mb-1" style="font-family: 'Inter', system-ui, sans-serif; color: #211812;">
             {{ $appSettings['guest_house_name'] ?? 'Hotel Management System' }}
         </h3>
         <div class="small text-muted">{{ $appSettings['guest_house_address'] ?? '' }}</div>

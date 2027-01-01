@@ -2,14 +2,24 @@
 
 @section('title', 'Expense ' . $expense->expense_number)
 
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('expenses.index') }}">Expenses</a></li>
+@endsection
+
 @section('content')
 @php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
 
 <div class="gh-page-header">
-    <h2 class="gh-page-title">Expense {{ $expense->expense_number }}</h2>
-    <div class="d-flex gap-2">
-        <a href="{{ route('expenses.index') }}" class="btn btn-light border">All Expenses</a>
-        <a href="{{ route('expenses.print', $expense) }}" target="_blank" class="btn btn-navy"><i class="bi bi-printer me-1"></i> Print Voucher</a>
+    <div class="gh-page-head-left">
+        <div class="gh-page-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div>
+        <div>
+            <h2 class="gh-page-title">Expense {{ $expense->expense_number }}</h2>
+            <div class="gh-page-subtitle">{{ $expense->title }} • {{ $expense->expense_date?->format('d-m-Y') }}</div>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('expenses.index') }}" class="btn btn-light"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All Expenses</a>
+        <a href="{{ route('expenses.print', $expense) }}" target="_blank" class="btn btn-hotel"><i class="fa-solid fa-print" aria-hidden="true"></i> Print Voucher</a>
     </div>
 </div>
 
@@ -26,7 +36,7 @@
         <tr><th class="bg-light">Recorded By</th><td>{{ $expense->addedBy?->name ?? 'System' }}</td></tr>
     </table>
     @if($expense->receipt_path)
-        <div><a href="{{ asset('storage/' . $expense->receipt_path) }}" target="_blank" class="btn btn-sm btn-outline-navy">View Attached Receipt</a></div>
+        <div><a href="{{ asset('storage/' . $expense->receipt_path) }}" target="_blank" class="btn btn-sm btn-outline-hotel"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> View Attached Receipt</a></div>
     @endif
 </div>
 @endsection

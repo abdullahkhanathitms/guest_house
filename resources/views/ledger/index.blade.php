@@ -11,34 +11,43 @@
 @endphp
 
 <div class="gh-page-header no-print">
-    <div>
-        <h2 class="gh-page-title">Financial Ledger — {{ $account->name }}</h2>
-        <div class="text-muted small">
-            Account: <strong>{{ $account->account_code }}</strong> ({{ ucfirst($account->account_type) }}) •
-            Opening Balance ({{ HotelFormat::date($account->opening_balance_date) }}): <strong>{{ HotelFormat::money($account->opening_balance, $currency) }}</strong>
+    <div class="gh-page-head-left">
+        <div class="gh-page-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
+        <div>
+            <h2 class="gh-page-title">Financial Ledger — {{ $account->name }}</h2>
+            <div class="gh-page-subtitle">
+                Account: <strong>{{ $account->account_code }}</strong> ({{ ucfirst($account->account_type) }}) •
+                Opening Balance ({{ HotelFormat::date($account->opening_balance_date) }}): <strong>{{ HotelFormat::money($account->opening_balance, $currency) }}</strong>
+            </div>
         </div>
     </div>
     <div class="d-flex flex-wrap gap-2">
         @permission('ledger.manage')
         <button class="btn btn-bronze" data-bs-toggle="modal" data-bs-target="#recordReceiptModal">
-            <i class="bi bi-cash-stack me-1"></i> Record Payment / Receipt
+            <i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i>
+            <span>Record Payment / Receipt</span>
         </button>
         <button class="btn btn-hotel" data-bs-toggle="modal" data-bs-target="#addLedgerEntryModal">
-            <i class="bi bi-plus-circle me-1"></i> Add Ledger Entry
+            <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
+            <span>Add Ledger Entry</span>
         </button>
         <a href="{{ route('bookings.create') }}" class="btn btn-outline-hotel">
-            <i class="bi bi-calendar-plus me-1"></i> New Booking
+            <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
+            <span>New Booking</span>
         </a>
         @endpermission
         @permission('ledger.export', 'ledger.view')
         <a href="{{ route('ledger.print', request()->query()) }}" target="_blank" class="btn btn-beige">
-            <i class="bi bi-printer me-1"></i> Print
+            <i class="fa-solid fa-print" aria-hidden="true"></i>
+            <span>Print</span>
         </a>
         <a href="{{ route('ledger.pdf', request()->query()) }}" class="btn btn-outline-danger">
-            <i class="bi bi-file-pdf me-1"></i> Download PDF
+            <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+            <span>Download PDF</span>
         </a>
         <a href="{{ route('ledger.excel', request()->query()) }}" class="btn btn-success">
-            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+            <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+            <span>Export Excel</span>
         </a>
         @endpermission
     </div>
@@ -49,14 +58,14 @@
     <div class="col-12 col-lg-3">
         <div class="gh-card p-3 h-100">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <label class="small fw-bold text-uppercase" style="color: var(--hotel-secondary);">Ledger Account</label>
+                <label class="small fw-bold text-uppercase mb-0" style="color: var(--hotel-secondary); letter-spacing: 0.04em;">Ledger Account</label>
                 @permission('ledger.manage')
                 <div class="d-flex gap-1">
-                    <button class="btn btn-sm btn-outline-hotel py-0 px-2" data-bs-toggle="modal" data-bs-target="#editAccountModal" title="Edit Account & Opening Balance">
-                        <i class="bi bi-pencil"></i>
+                    <button class="btn btn-sm btn-outline-hotel btn-icon-sm" data-bs-toggle="modal" data-bs-target="#editAccountModal" title="Edit Account & Opening Balance">
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
                     </button>
-                    <button class="btn btn-sm btn-hotel py-0 px-2" data-bs-toggle="modal" data-bs-target="#createAccountModal" title="New Ledger Account">
-                        <i class="bi bi-plus"></i>
+                    <button class="btn btn-sm btn-hotel btn-icon-sm" data-bs-toggle="modal" data-bs-target="#createAccountModal" title="New Ledger Account">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
                     </button>
                 </div>
                 @endpermission
@@ -77,36 +86,56 @@
     </div>
 
     <div class="col-6 col-md-4 col-lg-3">
-        <div class="gh-card p-3 h-100">
-            <div class="small text-muted">Opening Balance ({{ HotelFormat::date($statement['openingDate']) }})</div>
-            <div class="fs-4 fw-bold mt-1" style="color: var(--hotel-primary);">{{ HotelFormat::money($statement['openingBalance'], $currency) }}</div>
-            <div class="small text-muted mt-1">{{ $statement['isSubsetFiltered'] ? 'Subset filter active' : 'Brought forward / initial' }}</div>
+        <div class="gh-kpi-card accent-brown">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon brown"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value">{{ HotelFormat::money($statement['openingBalance'], $currency) }}</div>
+                    <div class="gh-kpi-label">Opening Balance ({{ HotelFormat::date($statement['openingDate']) }})</div>
+                </div>
+            </div>
+            <div class="gh-kpi-delta text-muted">{{ $statement['isSubsetFiltered'] ? 'Subset filter active' : 'Brought forward / initial' }}</div>
         </div>
     </div>
 
     <div class="col-6 col-md-4 col-lg-2">
-        <div class="gh-card p-3 h-100">
-            <div class="small text-muted">Total Amount Received</div>
-            <div class="fs-5 fw-bold text-success mt-1">{{ HotelFormat::money($statement['totalReceived'], $currency) }}</div>
-            <div class="small text-muted mt-1">Credits / Receipts</div>
+        <div class="gh-kpi-card accent-green">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon green"><i class="fa-solid fa-coins" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value fs-5 text-success">{{ HotelFormat::money($statement['totalReceived'], $currency) }}</div>
+                    <div class="gh-kpi-label">Total Received</div>
+                </div>
+            </div>
+            <div class="gh-kpi-delta text-muted">Credits / Receipts</div>
         </div>
     </div>
 
     <div class="col-6 col-md-4 col-lg-2">
-        <div class="gh-card p-3 h-100">
-            <div class="small text-muted">Total Receivable</div>
-            <div class="fs-5 fw-bold mt-1" style="color: var(--hotel-bronze-dark);">{{ HotelFormat::money($statement['totalReceivable'], $currency) }}</div>
-            <div class="small text-muted mt-1">Booking Charges</div>
+        <div class="gh-kpi-card accent-bronze">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon bronze"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value fs-5" style="color: var(--hotel-bronze-dark);">{{ HotelFormat::money($statement['totalReceivable'], $currency) }}</div>
+                    <div class="gh-kpi-label">Total Receivable</div>
+                </div>
+            </div>
+            <div class="gh-kpi-delta text-muted">Booking Charges</div>
         </div>
     </div>
 
     <div class="col-6 col-md-12 col-lg-2">
-        <div class="gh-card p-3 h-100" style="background: var(--hotel-ivory);">
-            <div class="small text-muted">Final Net Balance</div>
-            <div class="fs-5 fw-bold mt-1 {{ $statement['finalNetBalance'] > 0 ? 'text-danger' : ($statement['finalNetBalance'] < 0 ? 'text-success' : '') }}">
-                {{ HotelFormat::money($statement['finalNetBalance'], $currency) }}
+        <div class="gh-kpi-card {{ $statement['finalNetBalance'] > 0 ? 'accent-danger' : 'accent-green' }}" style="background: var(--hotel-surface-soft);">
+            <div class="gh-kpi-top">
+                <div class="gh-kpi-icon {{ $statement['finalNetBalance'] > 0 ? 'danger' : 'green' }}"><i class="fa-solid fa-wallet" aria-hidden="true"></i></div>
+                <div>
+                    <div class="gh-kpi-value fs-5 {{ $statement['finalNetBalance'] > 0 ? 'text-danger' : ($statement['finalNetBalance'] < 0 ? 'text-success' : '') }}">
+                        {{ HotelFormat::money($statement['finalNetBalance'], $currency) }}
+                    </div>
+                    <div class="gh-kpi-label">Final Net Balance</div>
+                </div>
             </div>
-            <div class="small fw-semibold mt-1">
+            <div class="gh-kpi-delta fw-bold">
                 {{ $statement['finalNetBalance'] > 0 ? 'Receivable' : ($statement['finalNetBalance'] < 0 ? 'Payable' : 'Settled') }}
             </div>
         </div>
@@ -118,15 +147,15 @@
     <form method="GET" action="{{ route('ledger.index') }}" class="row g-2 align-items-end">
         <input type="hidden" name="account_id" value="{{ $account->id }}">
         <div class="col-md-2">
-            <label class="form-label small fw-semibold">From Date</label>
+            <label class="form-label small">From Date</label>
             <input type="date" name="from_date" value="{{ $filters['from_date'] }}" class="form-control form-control-sm">
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-semibold">To Date</label>
+            <label class="form-label small">To Date</label>
             <input type="date" name="to_date" value="{{ $filters['to_date'] }}" class="form-control form-control-sm">
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-semibold">Hotel</label>
+            <label class="form-label small">Hotel</label>
             <select name="hotel_id" class="form-select form-select-sm">
                 <option value="">All Hotels</option>
                 @foreach($hotels as $ht)
@@ -135,15 +164,15 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-semibold">Haji / Guest / Search</label>
+            <label class="form-label small">Haji / Guest / Search</label>
             <input type="text" name="search" value="{{ $filters['search'] }}" class="form-control form-control-sm" placeholder="Name, room, remarks...">
         </div>
         <div class="col-md-1">
-            <label class="form-label small fw-semibold">Voucher #</label>
+            <label class="form-label small">Voucher #</label>
             <input type="text" name="voucher_number" value="{{ $filters['voucher_number'] }}" class="form-control form-control-sm" placeholder="Voucher">
         </div>
         <div class="col-md-1">
-            <label class="form-label small fw-semibold">Type</label>
+            <label class="form-label small">Type</label>
             <select name="entry_type" class="form-select form-select-sm">
                 <option value="">All</option>
                 <option value="booking" {{ $filters['entry_type'] === 'booking' ? 'selected' : '' }}>Booking</option>
@@ -158,7 +187,7 @@
                 <option value="date" {{ $statement['sortMode'] === 'date' ? 'selected' : '' }}>By Date</option>
             </select>
             <button type="submit" class="btn btn-sm btn-hotel">Go</button>
-            <a href="{{ route('ledger.index', ['account_id' => $account->id]) }}" class="btn btn-sm btn-light border">Clear</a>
+            <a href="{{ route('ledger.index', ['account_id' => $account->id]) }}" class="btn btn-sm btn-light">Clear</a>
         </div>
     </form>
 </div>
@@ -167,8 +196,11 @@
 <div class="gh-card mb-4">
     <div class="gh-card-header">
         <div>
-            <h6 class="gh-card-title mb-0">{{ $account->name }} — Ledger Statement</h6>
-            <div class="small text-muted">Formula: Running Net Balance = Previous Net Balance + Current Receivable - Current Amount Received</div>
+            <h6 class="gh-card-title mb-0">
+                <span class="gh-card-icon"><i class="fa-solid fa-table-list" aria-hidden="true"></i></span>
+                <span>{{ $account->name }} — Ledger Statement</span>
+            </h6>
+            <div class="small text-muted mt-1">Formula: Running Net Balance = Previous Net Balance + Current Receivable - Current Amount Received</div>
         </div>
         @if($statement['isSubsetFiltered'])
             <span class="badge bg-warning-subtle text-warning border">Subset Filter Active — Showing Filtered Totals</span>
@@ -216,8 +248,8 @@
                 <td></td>
                 @permission('ledger.manage')
                 <td class="no-print text-center">
-                    <button class="btn btn-sm btn-outline-hotel py-0 px-2" data-bs-toggle="modal" data-bs-target="#editAccountModal" title="Edit Opening Balance">
-                        <i class="bi bi-pencil"></i>
+                    <button class="btn btn-sm btn-outline-hotel btn-icon-sm" data-bs-toggle="modal" data-bs-target="#editAccountModal" title="Edit Opening Balance">
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
                     </button>
                 </td>
                 @endpermission
@@ -265,21 +297,21 @@
                     <td>{{ $entry->remarks ?? '' }}</td>
                     @permission('ledger.manage')
                     <td class="text-center text-nowrap no-print">
-                        <div class="btn-group btn-group-sm">
+                        <div class="d-inline-flex gap-1">
                             @if($statement['sortMode'] === 'sequence')
                                 <form action="{{ route('ledger.entries.move', $entry) }}" method="POST" class="d-inline">
                                     @csrf
                                     <input type="hidden" name="direction" value="up">
-                                    <button type="submit" class="btn btn-sm btn-light border py-0 px-1" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+                                    <button type="submit" class="btn btn-sm btn-light btn-icon-sm" title="Move Up"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
                                 </form>
                                 <form action="{{ route('ledger.entries.move', $entry) }}" method="POST" class="d-inline">
                                     @csrf
                                     <input type="hidden" name="direction" value="down">
-                                    <button type="submit" class="btn btn-sm btn-light border py-0 px-1" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+                                    <button type="submit" class="btn btn-sm btn-light btn-icon-sm" title="Move Down"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
                                 </form>
                             @endif
                             <button type="button"
-                                    class="btn btn-sm btn-beige py-0 px-2 edit-ledger-btn"
+                                    class="btn btn-sm btn-beige btn-icon-sm edit-ledger-btn"
                                     data-bs-toggle="modal"
                                     data-bs-target="#editLedgerEntryModal"
                                     data-entry="{{ json_encode($entryPayload) }}"
@@ -287,11 +319,11 @@
                                     data-check-in="{{ $entry->check_in_date?->toDateString() }}"
                                     data-check-out="{{ $entry->check_out_date?->toDateString() }}"
                                     title="Edit Entry">
-                                <i class="bi bi-pencil"></i>
+                                <i class="fa-solid fa-pen" aria-hidden="true"></i>
                             </button>
                             <form action="{{ route('ledger.entries.destroy', $entry) }}" method="POST" class="d-inline" data-confirm="Delete ledger entry '{{ $entry->description }}'?">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="Delete Entry"><i class="bi bi-trash"></i></button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon-sm" title="Delete Entry"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
                             </form>
                         </div>
                     </td>
@@ -301,7 +333,7 @@
                 <tr>
                     <td colspan="15">
                         <div class="hotel-empty-state py-4">
-                            <i class="bi bi-journal-text"></i>
+                            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                             <div class="fw-semibold">No ledger entries recorded yet for {{ $account->name }}.</div>
                             <div class="small">Create a booking, add a ledger entry, or record a payment receipt to begin.</div>
                         </div>
@@ -337,7 +369,10 @@
 <!-- Financial Audit & Modification History -->
 <div class="gh-card no-print">
     <div class="gh-card-header">
-        <h6 class="gh-card-title"><i class="bi bi-shield-check" style="color: var(--hotel-bronze);"></i> Financial Audit &amp; Transaction Change History</h6>
+        <h6 class="gh-card-title">
+            <span class="gh-card-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+            <span>Financial Audit &amp; Transaction Change History</span>
+        </h6>
     </div>
     <div class="table-responsive">
         <table class="table gh-table table-sm">
@@ -385,31 +420,31 @@
             <input type="hidden" name="receivable_amount" value="0">
             <input type="hidden" name="nights" value="0">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-cash-coin me-2"></i>Record Payment / Receipt</h5>
+                <h5 class="modal-title"><i class="fa-solid fa-coins" aria-hidden="true"></i>Record Payment / Receipt</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Transaction Date *</label>
+                        <label class="form-label small">Transaction Date *</label>
                         <input type="date" name="entry_date" class="form-control" value="{{ now()->toDateString() }}" required>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Amount Received ({{ $currency }}) *</label>
+                        <label class="form-label small">Amount Received ({{ $currency }}) *</label>
                         <input type="number" step="0.01" name="amount_received" class="form-control" min="0.01" required>
                     </div>
                 </div>
                 <div class="mb-2">
-                    <label class="form-label small fw-semibold">Guest / Group / Receipt Description *</label>
+                    <label class="form-label small">Guest / Group / Receipt Description *</label>
                     <input type="text" name="description" class="form-control" placeholder="e.g., REVEIVED IN ABDUL REHMAN MEEZAN" required>
                 </div>
                 <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Voucher / Reference #</label>
+                        <label class="form-label small">Voucher / Reference #</label>
                         <input type="text" name="voucher_number" class="form-control" placeholder="Optional">
                     </div>
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Hotel Reference (Optional)</label>
+                        <label class="form-label small">Hotel Reference (Optional)</label>
                         <select name="hotel_id" class="form-select">
                             <option value="">-- None / General Account --</option>
                             @foreach($hotels as $ht)
@@ -420,7 +455,7 @@
                 </div>
                 <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Payment Method</label>
+                        <label class="form-label small">Payment Method</label>
                         <select name="payment_method" class="form-select">
                             <option value="bank_transfer">Bank Transfer</option>
                             <option value="cash">Cash</option>
@@ -428,14 +463,14 @@
                         </select>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Remarks</label>
+                        <label class="form-label small">Remarks</label>
                         <input type="text" name="remarks" class="form-control" placeholder="Optional">
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-bronze">Post Payment Receipt</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-bronze"><i class="fa-solid fa-check" aria-hidden="true"></i> Post Payment Receipt</button>
             </div>
         </form>
     </div>
@@ -448,13 +483,13 @@
             @csrf
             <input type="hidden" name="ledger_account_id" value="{{ $account->id }}">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-journal-plus me-2"></i>Add Financial Ledger Entry</h5>
+                <h5 class="modal-title"><i class="fa-solid fa-circle-plus" aria-hidden="true"></i>Add Financial Ledger Entry</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-2">
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Entry Type *</label>
+                        <label class="form-label small">Entry Type *</label>
                         <select name="entry_type" class="form-select">
                             <option value="booking">Booking Charge</option>
                             <option value="adjustment">Adjustment</option>
@@ -462,20 +497,20 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Date *</label>
+                        <label class="form-label small">Date *</label>
                         <input type="date" name="entry_date" class="form-control" value="{{ now()->toDateString() }}" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Haji Name / Description *</label>
+                        <label class="form-label small">Haji Name / Description *</label>
                         <input type="text" name="description" class="form-control" required placeholder="e.g., ABUBAKAR, 4 QUAD CASH">
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Voucher #</label>
+                        <label class="form-label small">Voucher #</label>
                         <input type="text" name="voucher_number" class="form-control">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Hotel</label>
+                        <label class="form-label small">Hotel</label>
                         <select name="hotel_id" class="form-select">
                             <option value="">-- Select Hotel --</option>
                             @foreach($hotels as $ht)
@@ -484,53 +519,53 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Room Info</label>
+                        <label class="form-label small">Room Info</label>
                         <input type="text" name="room_info" class="form-control" placeholder="e.g., 2 ROOM, 7 PEX">
                     </div>
 
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Check In</label>
+                        <label class="form-label small">Check In</label>
                         <input type="date" name="check_in_date" id="addCheckIn" class="form-control">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Check Out</label>
+                        <label class="form-label small">Check Out</label>
                         <input type="date" name="check_out_date" id="addCheckOut" class="form-control">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Persons</label>
+                        <label class="form-label small">Persons</label>
                         <input type="number" name="persons" id="addPersons" class="form-control" min="0">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Nights</label>
+                        <label class="form-label small">Nights</label>
                         <input type="number" name="nights" id="addNights" class="form-control" min="0">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Rate</label>
+                        <label class="form-label small">Rate</label>
                         <input type="number" step="0.01" name="rate" id="addRate" class="form-control" min="0">
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Amount Received ({{ $currency }})</label>
+                        <label class="form-label small">Amount Received ({{ $currency }})</label>
                         <input type="number" step="0.01" name="amount_received" id="addReceived" class="form-control" value="0" min="0">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Receivable ({{ $currency }})</label>
+                        <label class="form-label small">Receivable ({{ $currency }})</label>
                         <input type="number" step="0.01" name="receivable_amount" id="addReceivable" class="form-control" value="0" min="0">
                     </div>
                     <div class="col-md-4 d-flex align-items-end">
                         <button type="button" class="btn btn-sm btn-beige w-100" id="addCalcBtn">
-                            <i class="bi bi-calculator me-1"></i> Calc (Persons × Nights × Rate)
+                            <i class="fa-solid fa-calculator" aria-hidden="true"></i> Calc (Persons × Nights × Rate)
                         </button>
                     </div>
                     <div class="col-12">
-                        <label class="form-label small fw-semibold">Remarks</label>
+                        <label class="form-label small">Remarks</label>
                         <input type="text" name="remarks" class="form-control">
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-hotel">Save Entry</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-hotel"><i class="fa-solid fa-check" aria-hidden="true"></i> Save Entry</button>
             </div>
         </form>
     </div>
@@ -542,13 +577,13 @@
         <form id="editLedgerForm" method="POST" class="modal-content">
             @csrf @method('PUT')
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Edit Ledger Entry</h5>
+                <h5 class="modal-title"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Edit Ledger Entry</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-2">
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Entry Type</label>
+                        <label class="form-label small">Entry Type</label>
                         <select name="entry_type" id="editEntryType" class="form-select">
                             <option value="booking">Booking</option>
                             <option value="payment">Payment</option>
@@ -557,19 +592,19 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Date *</label>
+                        <label class="form-label small">Date *</label>
                         <input type="date" name="entry_date" id="editEntryDate" class="form-control" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Haji Name / Description *</label>
+                        <label class="form-label small">Haji Name / Description *</label>
                         <input type="text" name="description" id="editDescription" class="form-control" required>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Voucher #</label>
+                        <label class="form-label small">Voucher #</label>
                         <input type="text" name="voucher_number" id="editVoucher" class="form-control">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Hotel</label>
+                        <label class="form-label small">Hotel</label>
                         <select name="hotel_id" id="editHotelId" class="form-select">
                             <option value="">-- None --</option>
                             @foreach($hotels as $ht)
@@ -578,54 +613,54 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Room Info</label>
+                        <label class="form-label small">Room Info</label>
                         <input type="text" name="room_info" id="editRoomInfo" class="form-control">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Check In</label>
+                        <label class="form-label small">Check In</label>
                         <input type="date" name="check_in_date" id="editCheckIn" class="form-control">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold">Check Out</label>
+                        <label class="form-label small">Check Out</label>
                         <input type="date" name="check_out_date" id="editCheckOut" class="form-control">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Persons</label>
+                        <label class="form-label small">Persons</label>
                         <input type="number" name="persons" id="editPersons" class="form-control" min="0">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Nights</label>
+                        <label class="form-label small">Nights</label>
                         <input type="number" name="nights" id="editNights" class="form-control" min="0">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Rate</label>
+                        <label class="form-label small">Rate</label>
                         <input type="number" step="0.01" name="rate" id="editRate" class="form-control" min="0">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Amount Received *</label>
+                        <label class="form-label small">Amount Received *</label>
                         <input type="number" step="0.01" name="amount_received" id="editReceived" class="form-control" min="0" required>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Receivable *</label>
+                        <label class="form-label small">Receivable *</label>
                         <input type="number" step="0.01" name="receivable_amount" id="editReceivable" class="form-control" min="0" required>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Sequence Order</label>
+                        <label class="form-label small">Sequence Order</label>
                         <input type="number" name="sort_order" id="editSortOrder" class="form-control" min="0">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Remarks</label>
+                        <label class="form-label small">Remarks</label>
                         <input type="text" name="remarks" id="editRemarks" class="form-control">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Audit Change Reason</label>
+                        <label class="form-label small">Audit Change Reason</label>
                         <input type="text" name="change_reason" class="form-control" placeholder="Reason for modification">
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-hotel">Update Entry</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-hotel"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Update Entry</button>
             </div>
         </form>
     </div>
@@ -637,33 +672,33 @@
         <form action="{{ route('ledger.accounts.update', $account) }}" method="POST" class="modal-content">
             @csrf @method('PUT')
             <div class="modal-header">
-                <h5 class="modal-title">Edit Ledger Account &amp; Opening Balance</h5>
+                <h5 class="modal-title"><i class="fa-solid fa-pen" aria-hidden="true"></i>Edit Ledger Account &amp; Opening Balance</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-2 mb-2">
                     <div class="col-8">
-                        <label class="form-label small fw-semibold">Account / Report Heading *</label>
+                        <label class="form-label small">Account / Report Heading *</label>
                         <input type="text" name="name" class="form-control" value="{{ $account->name }}" required>
                     </div>
                     <div class="col-4">
-                        <label class="form-label small fw-semibold">Currency *</label>
+                        <label class="form-label small">Currency *</label>
                         <input type="text" name="currency_code" class="form-control" value="{{ $account->currency_code }}" required>
                     </div>
                 </div>
                 <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Opening Balance Date *</label>
+                        <label class="form-label small">Opening Balance Date *</label>
                         <input type="date" name="opening_balance_date" class="form-control" value="{{ $account->opening_balance_date?->toDateString() ?? '2026-07-01' }}" required>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Opening Balance *</label>
+                        <label class="form-label small">Opening Balance *</label>
                         <input type="number" step="0.01" name="opening_balance" class="form-control" value="{{ $account->opening_balance }}" required>
                     </div>
                 </div>
                 <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Account Type</label>
+                        <label class="form-label small">Account Type</label>
                         <select name="account_type" class="form-select">
                             @foreach(['client', 'agent', 'corporate', 'general'] as $at)
                                 <option value="{{ $at }}" {{ $account->account_type === $at ? 'selected' : '' }}>{{ ucfirst($at) }}</option>
@@ -671,12 +706,12 @@
                         </select>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Phone</label>
+                        <label class="form-label small">Phone</label>
                         <input type="text" name="phone" class="form-control" value="{{ $account->phone }}">
                     </div>
                 </div>
                 <div class="mb-2">
-                    <label class="form-label small fw-semibold">Notes</label>
+                    <label class="form-label small">Notes</label>
                     <input type="text" name="notes" class="form-control" value="{{ $account->notes }}">
                 </div>
                 <div class="form-check">
@@ -685,7 +720,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-hotel">Save Account &amp; Recalculate</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-hotel"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save Account &amp; Recalculate</button>
             </div>
         </form>
     </div>
@@ -697,32 +733,32 @@
         <form action="{{ route('ledger.accounts.store') }}" method="POST" class="modal-content">
             @csrf
             <div class="modal-header">
-                <h5 class="modal-title">Create New Ledger Account</h5>
+                <h5 class="modal-title"><i class="fa-solid fa-circle-plus" aria-hidden="true"></i>Create New Ledger Account</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-2 mb-2">
                     <div class="col-8">
-                        <label class="form-label small fw-semibold">Account Name *</label>
+                        <label class="form-label small">Account Name *</label>
                         <input type="text" name="name" class="form-control" placeholder="e.g., AL ISLAM TR" required>
                     </div>
                     <div class="col-4">
-                        <label class="form-label small fw-semibold">Currency *</label>
+                        <label class="form-label small">Currency *</label>
                         <input type="text" name="currency_code" class="form-control" value="SAR" required>
                     </div>
                 </div>
                 <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Opening Balance Date *</label>
+                        <label class="form-label small">Opening Balance Date *</label>
                         <input type="date" name="opening_balance_date" class="form-control" value="{{ now()->startOfYear()->toDateString() }}" required>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Opening Balance *</label>
+                        <label class="form-label small">Opening Balance *</label>
                         <input type="number" step="0.01" name="opening_balance" class="form-control" value="0.00" required>
                     </div>
                 </div>
                 <div class="mb-2">
-                    <label class="form-label small fw-semibold">Account Type</label>
+                    <label class="form-label small">Account Type</label>
                     <select name="account_type" class="form-select">
                         <option value="client">Client / Agency</option>
                         <option value="agent">Travel Agent</option>
@@ -731,12 +767,13 @@
                     </select>
                 </div>
                 <div class="mb-2">
-                    <label class="form-label small fw-semibold">Notes</label>
+                    <label class="form-label small">Notes</label>
                     <input type="text" name="notes" class="form-control">
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-hotel">Create Account</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-hotel"><i class="fa-solid fa-check" aria-hidden="true"></i> Create Account</button>
             </div>
         </form>
     </div>
