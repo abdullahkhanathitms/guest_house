@@ -3,7 +3,7 @@
 @section('title', $reportTitle)
 
 @section('content')
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
 
 <div class="gh-page-header no-print">
     <div>

@@ -3,7 +3,7 @@
 @section('title', 'Payments')
 
 @section('content')
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
 
 <div class="gh-page-header">
     <div>
@@ -89,7 +89,7 @@
                 <div class="p-2 border rounded mb-2 small d-flex justify-content-between align-items-center">
                     <div>
                         <strong>{{ $ob->booking_number }}</strong> — {{ $ob->guest?->full_name }}
-                        <div class="text-muted">Room {{ $ob->room?->room_number }}</div>
+                        <div class="text-muted">{{ $ob->room ? 'Room '.$ob->room->room_number : ($ob->room_info ?? '-') }}</div>
                     </div>
                     <strong class="text-danger">{{ $currency }} {{ number_format((float) $ob->balance_amount, 0) }}</strong>
                 </div>

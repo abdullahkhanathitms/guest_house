@@ -6,11 +6,11 @@
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
 </head>
 <body class="p-4" onload="window.print()">
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
 <div class="container" style="max-width: 700px;">
     <div class="d-flex justify-content-between border-bottom pb-3 mb-3">
         <div>
-            <h4 class="fw-bold mb-0">{{ $appSettings['guest_house_name'] ?? 'Karista Guest House' }}</h4>
+            <h4 class="fw-bold mb-0">{{ $appSettings['guest_house_name'] ?? 'Hotel Management System' }}</h4>
             <div class="small text-muted">{{ $appSettings['guest_house_address'] ?? '' }}</div>
         </div>
         <div class="text-end">

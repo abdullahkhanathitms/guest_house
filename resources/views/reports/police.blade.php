@@ -28,7 +28,7 @@
 
 <div class="gh-card p-3">
     <div class="d-none d-print-block mb-3 border-bottom pb-2">
-        <h4 class="fw-bold mb-0">{{ $appSettings['guest_house_name'] ?? 'Karista Guest House' }} — Police Guest Register</h4>
+        <h4 class="fw-bold mb-0">{{ $appSettings['guest_house_name'] ?? 'Hotel Management System' }} — Police Guest Register</h4>
         <div class="small">Address: {{ $appSettings['guest_house_address'] ?? '' }} | Submitted to: {{ $policeStationName }} | Period: {{ $fromDate }} to {{ $toDate }}</div>
     </div>
 

@@ -6,11 +6,11 @@
         body { font-family: DejaVu Sans, sans-serif; font-size: 9.5px; color: #1E293B; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { border: 1px solid #CBD5E1; padding: 5px; text-align: left; }
-        th { background: #173F78; color: #FFFFFF; }
+        th { background: #30221B; color: #FFFFFF; }
     </style>
 </head>
 <body>
-    <h2 style="margin:0; color:#132C52;">{{ $appSettings['guest_house_name'] ?? 'Karista Guest House' }} — Police Guest Register</h2>
+    <h2 style="margin:0; color:#211812;">{{ $appSettings['guest_house_name'] ?? 'Hotel Management System' }} — Police Guest Register</h2>
     <div style="color:#475569; margin-bottom:4px;">{{ $appSettings['guest_house_address'] ?? '' }} | Phone: {{ $appSettings['guest_house_phone'] ?? '' }}</div>
     <div style="color:#475569;"><strong>Police Station:</strong> {{ $policeStationName }} | <strong>Period:</strong> {{ $fromDate }} to {{ $toDate }}</div>
 

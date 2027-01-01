@@ -13,8 +13,10 @@ class Room extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'hotel_id',
         'room_number',
         'room_name',
+        'room_info',
         'room_type_id',
         'floor',
         'capacity',
@@ -42,6 +44,11 @@ class Room extends Model
             'is_seasonal_active' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function hotel(): BelongsTo
+    {
+        return $this->belongsTo(Hotel::class);
     }
 
     public function roomType(): BelongsTo
@@ -112,5 +119,15 @@ class Room extends Model
     public function canBeDeleted(): bool
     {
         return ! $this->bookings()->withTrashed()->exists() && ! $this->maintenances()->exists();
+    }
+
+    public function getPrimaryImageUrlAttribute(): string
+    {
+        $primary = $this->images->firstWhere('is_primary', true) ?? $this->images->first();
+        if ($primary && ! empty($primary->image_path)) {
+            return asset('storage/'.$primary->image_path);
+        }
+
+        return asset('images/hotel-deluxe-room.jpg');
     }
 }

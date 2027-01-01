@@ -6,23 +6,23 @@
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1E293B; }
         table { width: 100%; border-collapse: collapse; }
         th, td { padding: 7px 8px; border: 1px solid #CBD5E1; }
-        th { background: #173F78; color: #FFFFFF; text-align: left; }
+        th { background: #30221B; color: #FFFFFF; text-align: left; }
         .no-border td { border: none; padding: 3px 4px; }
         .text-right { text-align: right; }
         .badge-dup { background: #FEF3C7; color: #92400E; padding: 2px 8px; font-weight: bold; font-size: 10px; }
     </style>
 </head>
 <body>
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
-<table class="no-border" style="margin-bottom: 14px; border-bottom: 2px solid #173F78; padding-bottom: 10px;">
+@php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
+<table class="no-border" style="margin-bottom: 14px; border-bottom: 2px solid #30221B; padding-bottom: 10px;">
     <tr>
         <td>
-            <h2 style="margin:0; color:#132C52;">{{ $appSettings['guest_house_name'] ?? 'Karista Guest House' }}</h2>
+            <h2 style="margin:0; color:#211812;">{{ $appSettings['guest_house_name'] ?? 'Hotel Management System' }}</h2>
             <div style="color:#64748B; font-size:11px;">{{ $appSettings['guest_house_address'] ?? '' }}</div>
             <div style="color:#64748B; font-size:11px;">Phone: {{ $appSettings['guest_house_phone'] ?? '' }} | {{ $appSettings['guest_house_email'] ?? '' }}</div>
         </td>
         <td class="text-right">
-            <h2 style="margin:0; color:#173F78;">INVOICE</h2>
+            <h2 style="margin:0; color:#30221B;">INVOICE</h2>
             @if(!empty($isDuplicate))<span class="badge-dup">DUPLICATE COPY</span><br>@endif
             <div><strong>No:</strong> {{ $invoice->invoice_number }}</div>
             <div><strong>Date:</strong> {{ $invoice->invoice_date?->format('d-m-Y') }}</div>
@@ -40,7 +40,8 @@
             <strong>Address:</strong> {{ $invoice->guest?->address ?? '-' }}
         </td>
         <td style="width: 50%; vertical-align: top; background: #F8FAFC; padding: 8px;">
-            <strong>Room:</strong> Room {{ $invoice->booking?->room?->room_number }}<br>
+            <strong>Hotel:</strong> {{ $invoice->booking?->hotel?->name ?? '-' }}<br>
+            <strong>Room / Info:</strong> {{ $invoice->booking?->room ? 'Room '.$invoice->booking->room->room_number : ($invoice->booking?->room_info ?? '-') }}<br>
             <strong>Check-In:</strong> {{ $invoice->booking?->check_in_date?->format('d-m-Y') }}<br>
             <strong>Check-Out:</strong> {{ $invoice->booking?->check_out_date?->format('d-m-Y') }}<br>
             <strong>Nights:</strong> {{ $invoice->booking?->nights }} | <strong>Status:</strong> {{ strtoupper($invoice->payment_status) }}

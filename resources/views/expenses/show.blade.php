@@ -3,7 +3,7 @@
 @section('title', 'Expense ' . $expense->expense_number)
 
 @section('content')
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
 
 <div class="gh-page-header">
     <h2 class="gh-page-title">Expense {{ $expense->expense_number }}</h2>

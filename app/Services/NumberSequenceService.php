@@ -6,7 +6,9 @@ use App\Models\Booking;
 use App\Models\CashSession;
 use App\Models\Expense;
 use App\Models\Guest;
+use App\Models\Hotel;
 use App\Models\Invoice;
+use App\Models\LedgerAccount;
 use App\Models\Payment;
 use App\Models\PaymentReceipt;
 use App\Models\Refund;
@@ -61,6 +63,16 @@ class NumberSequenceService
     public static function nextEmployeeCode(): string
     {
         return self::nextCode(Staff::class, 'employee_code', 'EMP-', 1001);
+    }
+
+    public static function nextHotelCode(): string
+    {
+        return self::nextCode(Hotel::class, 'hotel_code', 'HTL-', 1001);
+    }
+
+    public static function nextLedgerAccountCode(): string
+    {
+        return self::nextCode(LedgerAccount::class, 'account_code', 'LED-', 1001);
     }
 
     public static function nextSalaryPaymentNumber(): string

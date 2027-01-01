@@ -1,9 +1,9 @@
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
 
 <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
     <div>
-        <h3 class="fw-bold mb-1" style="font-family: Georgia, serif; color: #132C52;">
-            {{ $appSettings['guest_house_name'] ?? 'Karista Guest House' }}
+        <h3 class="fw-bold mb-1" style="font-family: Georgia, serif; color: #211812;">
+            {{ $appSettings['guest_house_name'] ?? 'Hotel Management System' }}
         </h3>
         <div class="small text-muted">{{ $appSettings['guest_house_address'] ?? '' }}</div>
         <div class="small text-muted">
@@ -11,7 +11,7 @@
         </div>
     </div>
     <div class="text-end">
-        <h4 class="fw-bold text-uppercase mb-1" style="color: #173F78;">INVOICE</h4>
+        <h4 class="fw-bold text-uppercase mb-1" style="color: #30221B;">INVOICE</h4>
         @if(!empty($isDuplicate))
             <span class="badge bg-warning text-dark mb-1">DUPLICATE COPY</span>
         @endif
@@ -34,7 +34,8 @@
     <div class="col-6">
         <div class="p-3 rounded bg-light border h-100">
             <div class="fw-bold text-uppercase text-muted mb-1">Stay Details</div>
-            <div><strong>Room:</strong> Room {{ $invoice->booking?->room?->room_number }} ({{ $invoice->booking?->room?->roomType?->name }})</div>
+            <div><strong>Property:</strong> {{ $invoice->booking?->hotel?->name ?? ($appSettings['guest_house_name'] ?? 'Hotel Management System') }}</div>
+            <div><strong>Room / Info:</strong> {{ $invoice->booking?->room ? ('Room ' . $invoice->booking->room->room_number . ' (' . $invoice->booking->room->roomType?->name . ')') : ($invoice->booking?->room_info ?? '-') }}</div>
             <div><strong>Check-In:</strong> {{ $invoice->booking?->check_in_date?->format('d-m-Y') }}</div>
             <div><strong>Check-Out:</strong> {{ $invoice->booking?->check_out_date?->format('d-m-Y') }}</div>
             <div><strong>Total Nights:</strong> {{ $invoice->booking?->nights }} | <strong>Status:</strong> {{ strtoupper($invoice->payment_status) }}</div>
@@ -43,7 +44,7 @@
 </div>
 
 <table class="table table-bordered align-middle mb-4">
-    <thead style="background: #173F78; color: #FFFFFF;">
+    <thead style="background: #30221B; color: #FFFFFF;">
     <tr>
         <th>#</th>
         <th>Description</th>

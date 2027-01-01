@@ -126,7 +126,7 @@ class PoliceReportController extends Controller
                     'address' => $guest->address ?? '-',
                     'nationality' => $guest->nationality,
                     'passport_number' => $guest->passport_number ?? '-',
-                    'room_number' => $booking->room?->room_number ?? '-',
+                    'room_number' => $booking->room?->room_number ?? ($booking->room_info ?: '-'),
                     'check_in_date' => $booking->check_in_date?->format('d-m-Y'),
                     'check_out_date' => $booking->check_out_date?->format('d-m-Y'),
                 ];

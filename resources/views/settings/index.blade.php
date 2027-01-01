@@ -6,7 +6,7 @@
 <div class="gh-page-header">
     <div>
         <h2 class="gh-page-title">Settings &amp; System Configuration</h2>
-        <div class="text-muted small">Configure guest house branding, taxes, prefixes, police register columns, and user access</div>
+        <div class="text-muted small">Configure hotel branding, SAR currency, taxes, prefixes, police register columns, and user access</div>
     </div>
     @permission('users.manage')
     <div class="d-flex gap-2">
@@ -26,16 +26,16 @@
             <div class="gh-card p-3 h-100">
                 <h5 class="fw-bold mb-3 pb-2 border-bottom" style="color: var(--gh-navy-dark);">General &amp; Branding Settings</h5>
                 <div class="row g-2">
-                    <div class="col-md-6"><label class="small fw-semibold">Guest House Name *</label><input type="text" name="guest_house_name" class="form-control" value="{{ $settings['guest_house_name'] ?? '' }}" required></div>
+                    <div class="col-md-6"><label class="small fw-semibold">System / Company Name *</label><input type="text" name="guest_house_name" class="form-control" value="{{ $settings['guest_house_name'] ?? 'Hotel Management System' }}" required></div>
                     <div class="col-md-6"><label class="small fw-semibold">System Subtitle *</label><input type="text" name="guest_house_subtitle" class="form-control" value="{{ $settings['guest_house_subtitle'] ?? '' }}" required></div>
                     <div class="col-12"><label class="small fw-semibold">Tagline</label><input type="text" name="guest_house_tagline" class="form-control" value="{{ $settings['guest_house_tagline'] ?? '' }}"></div>
                     <div class="col-12"><label class="small fw-semibold">Complete Address *</label><input type="text" name="guest_house_address" class="form-control" value="{{ $settings['guest_house_address'] ?? '' }}" required></div>
                     <div class="col-md-4"><label class="small fw-semibold">Phone</label><input type="text" name="guest_house_phone" class="form-control" value="{{ $settings['guest_house_phone'] ?? '' }}"></div>
                     <div class="col-md-4"><label class="small fw-semibold">Email</label><input type="email" name="guest_house_email" class="form-control" value="{{ $settings['guest_house_email'] ?? '' }}"></div>
                     <div class="col-md-4"><label class="small fw-semibold">Website</label><input type="text" name="guest_house_website" class="form-control" value="{{ $settings['guest_house_website'] ?? '' }}"></div>
-                    <div class="col-md-3"><label class="small fw-semibold">Currency *</label><input type="text" name="currency_symbol" class="form-control" value="{{ $settings['currency_symbol'] ?? 'Rs.' }}" required></div>
-                    <div class="col-md-3"><label class="small fw-semibold">Code *</label><input type="text" name="currency_code" class="form-control" value="{{ $settings['currency_code'] ?? 'PKR' }}" required></div>
-                    <div class="col-md-3"><label class="small fw-semibold">Timezone *</label><input type="text" name="timezone" class="form-control" value="{{ $settings['timezone'] ?? 'Asia/Karachi' }}" required></div>
+                    <div class="col-md-3"><label class="small fw-semibold">Currency *</label><input type="text" name="currency_symbol" class="form-control" value="{{ $settings['currency_symbol'] ?? 'SAR' }}" required></div>
+                    <div class="col-md-3"><label class="small fw-semibold">Code *</label><input type="text" name="currency_code" class="form-control" value="{{ $settings['currency_code'] ?? 'SAR' }}" required></div>
+                    <div class="col-md-3"><label class="small fw-semibold">Timezone *</label><input type="text" name="timezone" class="form-control" value="{{ $settings['timezone'] ?? 'Asia/Riyadh' }}" required></div>
                     <div class="col-md-3"><label class="small fw-semibold">Guest Rating</label><input type="number" step="0.1" min="1" max="5" name="guest_rating" class="form-control" value="{{ $settings['guest_rating'] ?? '4.8' }}" required></div>
                     <input type="hidden" name="date_format" value="{{ $settings['date_format'] ?? 'd-m-Y' }}">
                     <div class="col-md-6"><label class="small fw-semibold">Upload Logo</label><input type="file" name="logo" class="form-control" accept="image/*"></div>

@@ -3,7 +3,7 @@
 @section('title', 'Cash Session ' . $cashSession->session_number)
 
 @section('content')
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
 
 <div class="gh-page-header">
     <div>

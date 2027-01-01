@@ -3,15 +3,18 @@
 @section('title', 'Booking ' . $booking->booking_number)
 
 @section('content')
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php use App\Support\HotelFormat; $currency = HotelFormat::currency($appSettings['currency_symbol'] ?? 'SAR'); @endphp
 
 <div class="gh-page-header">
     <div>
         <div class="d-flex align-items-center gap-2">
             <h2 class="gh-page-title">{{ $booking->booking_number }}</h2>
+            @if($booking->voucher_number)
+                <span class="badge bg-light text-dark border">Voucher: {{ $booking->voucher_number }}</span>
+            @endif
             <span class="gh-badge gh-badge-{{ $booking->status }}">{{ ucwords(str_replace('_', ' ', $booking->status)) }}</span>
         </div>
-        <div class="text-muted small">Booked on {{ $booking->booking_date?->format('d-m-Y') }} • {{ ucwords(str_replace('_', ' ', $booking->booking_type)) }}</div>
+        <div class="text-muted small">Booked on {{ HotelFormat::date($booking->booking_date) }} • {{ ucwords(str_replace('_', ' ', $booking->booking_type)) }}{{ $booking->ledgerAccount ? ' • Ledger: '.$booking->ledgerAccount->name : '' }}</div>
     </div>
 
     <div class="d-flex flex-wrap gap-2">
@@ -56,22 +59,27 @@
         <div class="gh-card p-3 mb-3">
             <div class="row g-3">
                 <div class="col-md-6 border-end">
-                    <div class="small text-muted text-uppercase fw-bold mb-1">Primary Guest</div>
+                    <div class="small text-muted text-uppercase fw-bold mb-1">Haji Name / Guest</div>
                     <h5 class="fw-bold mb-1">
-                        <a href="{{ route('guests.show', $booking->guest) }}" class="text-decoration-none" style="color: var(--gh-navy);">{{ $booking->guest->full_name }}</a>
+                        <a href="{{ route('guests.show', $booking->guest) }}" class="text-decoration-none" style="color: var(--hotel-primary);">{{ $booking->haji_name_description ?: $booking->guest->full_name }}</a>
                     </h5>
-                    <div class="small text-muted">Code: {{ $booking->guest->guest_code }} | Phone: {{ $booking->guest->phone }}</div>
-                    <div class="small text-muted">CNIC: {{ $booking->guest->cnic ?? 'N/A' }} | Nationality: {{ $booking->guest->nationality }}</div>
-                    <div class="small text-muted">{{ $booking->guest->address }}</div>
+                    <div class="small text-muted">Profile: {{ $booking->guest->full_name }} ({{ $booking->guest->guest_code }})</div>
+                    <div class="small text-muted">Phone: {{ $booking->guest->phone ?? '-' }} | ID: {{ $booking->guest->cnic ?? $booking->guest->passport_number ?? 'N/A' }}</div>
+                    <div class="small text-muted">Remarks: {{ $booking->remarks ?? $booking->notes ?? '-' }}</div>
                 </div>
                 <div class="col-md-6">
-                    <div class="small text-muted text-uppercase fw-bold mb-1">Room &amp; Stay Details</div>
-                    <h5 class="fw-bold mb-1">Room {{ $booking->room->room_number }} — {{ $booking->room->room_name }}</h5>
-                    <div class="small text-muted">{{ $booking->room->roomType?->name }} | {{ $booking->adults }} Adults, {{ $booking->children }} Children</div>
+                    <div class="small text-muted text-uppercase fw-bold mb-1">Hotel &amp; Stay Details</div>
+                    <h5 class="fw-bold mb-1">{{ $booking->hotel?->name ?? 'Unassigned Hotel' }} — {{ $booking->room_info ?: ($booking->room ? 'Room '.$booking->room->room_number : 'Group Stay') }}</h5>
+                    <div class="small text-muted">
+                        @if($booking->room)
+                            Physical Room: {{ $booking->room->room_number }} ({{ $booking->room->roomType?->name }}) •
+                        @endif
+                        Persons: {{ $booking->persons ?: $booking->adults }} • Mode: {{ $booking->pricing_mode === 'per_person' ? 'Persons × Nights × Rate' : 'Nights × Rate' }}
+                    </div>
                     <div class="small mt-1">
-                        <strong>Check-In:</strong> {{ $booking->check_in_date?->format('d-m-Y') }}
+                        <strong>Check-In:</strong> {{ HotelFormat::date($booking->check_in_date) }}
                         <span class="mx-2">|</span>
-                        <strong>Check-Out:</strong> {{ $booking->check_out_date?->format('d-m-Y') }}
+                        <strong>Check-Out:</strong> {{ HotelFormat::date($booking->check_out_date) }}
                         <span class="badge bg-light text-dark border ms-1">{{ $booking->nights }} Nights</span>
                     </div>
                 </div>
@@ -197,20 +205,30 @@
     <!-- Right Column: Financial Breakdown & Operations -->
     <div class="col-12 col-lg-4">
         <div class="gh-card p-3 mb-3">
-            <h5 class="fw-bold mb-3 pb-2 border-bottom" style="color: var(--gh-navy-dark);">Financial Breakdown</h5>
-            <div class="d-flex justify-content-between py-1 small"><span>Room Rent ({{ $booking->nights }} x {{ number_format((float) $booking->room_price_per_night, 0) }})</span><strong>{{ $currency }} {{ number_format((float) $booking->room_rent_total, 0) }}</strong></div>
-            <div class="d-flex justify-content-between py-1 small"><span>Extra Bed Charges</span><strong>{{ $currency }} {{ number_format((float) $booking->extra_bed_charges, 0) }}</strong></div>
-            <div class="d-flex justify-content-between py-1 small"><span>Additional Services</span><strong>{{ $currency }} {{ number_format((float) $booking->additional_services_total, 0) }}</strong></div>
-            <div class="d-flex justify-content-between py-1 small"><span>Extra Charges</span><strong>{{ $currency }} {{ number_format((float) $booking->extra_charges_total, 0) }}</strong></div>
-            <div class="d-flex justify-content-between py-1 small"><span>Discount</span><strong class="text-danger">- {{ $currency }} {{ number_format((float) $booking->discount_amount, 0) }}</strong></div>
-            <div class="d-flex justify-content-between py-1 small"><span>Tax ({{ $booking->tax_percentage }}%)</span><strong>{{ $currency }} {{ number_format((float) $booking->tax_amount, 0) }}</strong></div>
+            <h5 class="fw-bold mb-3 pb-2 border-bottom" style="color: var(--hotel-primary);">Financial Breakdown</h5>
+            <div class="d-flex justify-content-between py-1 small">
+                <span>Accommodation ({{ $booking->pricing_mode === 'per_person' ? ($booking->persons.'P × ') : '' }}{{ $booking->nights }}N × {{ number_format((float) $booking->room_price_per_night, 2) }})</span>
+                <strong>{{ HotelFormat::money($booking->room_rent_total, $currency) }}</strong>
+            </div>
+            <div class="d-flex justify-content-between py-1 small"><span>Extra Bed Charges</span><strong>{{ HotelFormat::money($booking->extra_bed_charges, $currency) }}</strong></div>
+            <div class="d-flex justify-content-between py-1 small"><span>Additional Services</span><strong>{{ HotelFormat::money($booking->additional_services_total, $currency) }}</strong></div>
+            <div class="d-flex justify-content-between py-1 small"><span>Extra Charges</span><strong>{{ HotelFormat::money($booking->extra_charges_total, $currency) }}</strong></div>
+            <div class="d-flex justify-content-between py-1 small"><span>Discount</span><strong class="text-danger">- {{ HotelFormat::money($booking->discount_amount, $currency) }}</strong></div>
+            <div class="d-flex justify-content-between py-1 small"><span>Tax ({{ $booking->tax_percentage }}%)</span><strong>{{ HotelFormat::money($booking->tax_amount, $currency) }}</strong></div>
             <hr>
-            <div class="d-flex justify-content-between py-1"><strong>Total Amount</strong><strong class="fs-5">{{ $currency }} {{ number_format((float) $booking->total_amount, 0) }}</strong></div>
-            <div class="d-flex justify-content-between py-1 text-success"><span>Total Paid</span><strong>{{ $currency }} {{ number_format((float) $booking->paid_amount, 0) }}</strong></div>
+            <div class="d-flex justify-content-between py-1"><strong>Receivable / Total</strong><strong class="fs-5">{{ HotelFormat::money($booking->total_amount, $currency) }}</strong></div>
+            <div class="d-flex justify-content-between py-1 text-success"><span>Amount Received</span><strong>{{ HotelFormat::money($booking->paid_amount, $currency) }}</strong></div>
             @if($booking->refunded_amount > 0)
-                <div class="d-flex justify-content-between py-1 text-warning"><span>Refunded</span><strong>{{ $currency }} {{ number_format((float) $booking->refunded_amount, 0) }}</strong></div>
+                <div class="d-flex justify-content-between py-1 text-warning"><span>Refunded</span><strong>{{ HotelFormat::money($booking->refunded_amount, $currency) }}</strong></div>
             @endif
-            <div class="d-flex justify-content-between py-1 text-danger"><strong>Remaining Balance</strong><strong class="fs-5">{{ $currency }} {{ number_format((float) $booking->balance_amount, 0) }}</strong></div>
+            <div class="d-flex justify-content-between py-1 text-danger"><strong>Net Balance</strong><strong class="fs-5">{{ HotelFormat::money($booking->balance_amount, $currency) }}</strong></div>
+            @if($booking->ledgerAccount && Route::has('ledger.index'))
+                <div class="mt-3 pt-2 border-top">
+                    <a href="{{ route('ledger.index', ['account_id' => $booking->ledger_account_id]) }}" class="btn btn-sm btn-outline-hotel w-100">
+                        <i class="bi bi-journal-text me-1"></i> View in {{ $booking->ledgerAccount->name }} Ledger
+                    </a>
+                </div>
+            @endif
         </div>
 
         @if(in_array($booking->status, ['reserved', 'checked_in']))
@@ -291,7 +309,7 @@
             @csrf
             <div class="modal-header"><h5 class="modal-title">Check Out Guest</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
-                <p class="small text-muted">Checking out <strong>{{ $booking->guest->full_name }}</strong> from Room <strong>{{ $booking->room->room_number }}</strong>. Outstanding balance: <strong class="text-danger">{{ $currency }} {{ number_format((float) $booking->balance_amount, 0) }}</strong></p>
+                <p class="small text-muted">Checking out <strong>{{ $booking->haji_name_description ?: $booking->guest->full_name }}</strong> ({{ $booking->room ? 'Room '.$booking->room->room_number : ($booking->room_info ?: 'Accommodation') }}). Outstanding balance: <strong class="text-danger">{{ HotelFormat::money($booking->balance_amount, $currency) }}</strong></p>
                 <div class="mb-2">
                     <label class="form-label small fw-semibold">Late Check-Out Charge (Default: {{ $defaultLateCheckoutCharge }})</label>
                     <input type="number" step="0.01" name="late_checkout_charge" class="form-control" value="0" min="0">

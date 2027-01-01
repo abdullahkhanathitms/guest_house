@@ -14,6 +14,8 @@ class Payment extends Model
     protected $fillable = [
         'payment_number',
         'booking_id',
+        'hotel_id',
+        'ledger_account_id',
         'guest_id',
         'invoice_id',
         'payment_date',
@@ -21,6 +23,7 @@ class Payment extends Model
         'payment_type',
         'payment_method',
         'reference_number',
+        'voucher_number',
         'idempotency_key',
         'notes',
         'received_by',
@@ -33,6 +36,16 @@ class Payment extends Model
             'payment_date' => 'datetime',
             'amount' => 'decimal:2',
         ];
+    }
+
+    public function hotel(): BelongsTo
+    {
+        return $this->belongsTo(Hotel::class);
+    }
+
+    public function ledgerAccount(): BelongsTo
+    {
+        return $this->belongsTo(LedgerAccount::class);
     }
 
     public function booking(): BelongsTo

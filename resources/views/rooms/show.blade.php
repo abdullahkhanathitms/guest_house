@@ -3,7 +3,7 @@
 @section('title', 'Room ' . $room->room_number)
 
 @section('content')
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php use App\Support\HotelFormat; $currency = HotelFormat::currency($appSettings['currency_symbol'] ?? 'SAR'); @endphp
 
 <div class="gh-page-header">
     <div>
@@ -11,7 +11,7 @@
             <h2 class="gh-page-title">Room {{ $room->room_number }} — {{ $room->room_name }}</h2>
             <span class="gh-badge gh-badge-{{ $room->status }}">{{ ucwords(str_replace('_', ' ', $room->status)) }}</span>
         </div>
-        <div class="text-muted small">{{ $room->roomType?->name }} • {{ $room->floor }} • Effective Rate: <strong>{{ $currency }} {{ number_format($room->effective_price, 0) }}/night</strong></div>
+        <div class="text-muted small">{{ $room->hotel?->name ? $room->hotel->name.' • ' : '' }}{{ $room->roomType?->name }}{{ $room->room_info ? ' • '.$room->room_info : '' }} • {{ $room->floor }} • Rate: <strong>{{ HotelFormat::money($room->effective_price, $currency) }}</strong></div>
     </div>
     <div class="d-flex gap-2">
         <a href="{{ route('rooms.index') }}" class="btn btn-light border">All Rooms</a>
@@ -58,6 +58,12 @@
 
 <div class="row g-3">
     <div class="col-lg-7">
+        <div class="row g-2 mb-3">
+            <div class="col-4 col-md-2"><img src="{{ $room->primary_image_url }}" class="img-fluid rounded border" style="height: 75px; width: 100%; object-fit: cover;"></div>
+            @foreach($room->images as $img)
+                <div class="col-4 col-md-2"><img src="{{ asset('storage/'.$img->image_path) }}" class="img-fluid rounded border" style="height: 75px; width: 100%; object-fit: cover;"></div>
+            @endforeach
+        </div>
         <div class="gh-card p-3 mb-3">
             <h6 class="fw-bold mb-2">Room-Wise Booking History</h6>
             <div class="table-responsive">
@@ -85,6 +91,12 @@
 
     <div class="col-lg-5">
         <!-- Maintenance Records -->
+        <div class="row g-2 mb-3">
+            <div class="col-4 col-md-2"><img src="{{ $room->primary_image_url }}" class="img-fluid rounded border" style="height: 75px; width: 100%; object-fit: cover;"></div>
+            @foreach($room->images as $img)
+                <div class="col-4 col-md-2"><img src="{{ asset('storage/'.$img->image_path) }}" class="img-fluid rounded border" style="height: 75px; width: 100%; object-fit: cover;"></div>
+            @endforeach
+        </div>
         <div class="gh-card p-3 mb-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <h6 class="fw-bold mb-0">Maintenance &amp; Repair History</h6>

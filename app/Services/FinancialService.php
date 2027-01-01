@@ -20,6 +20,10 @@ use Illuminate\Validation\ValidationException;
 
 class FinancialService
 {
+    public function __construct(
+        private readonly LedgerService $ledgerService
+    ) {}
+
     public function getActiveCashSession(?int $userId = null): ?CashSession
     {
         $query = CashSession::query()
@@ -143,6 +147,8 @@ class FinancialService
             $payment = Payment::create([
                 'payment_number' => NumberSequenceService::nextPaymentNumber(),
                 'booking_id' => $booking->id,
+                'hotel_id' => $data['hotel_id'] ?? $booking->hotel_id,
+                'ledger_account_id' => $data['ledger_account_id'] ?? $booking->ledger_account_id,
                 'guest_id' => $booking->guest_id,
                 'invoice_id' => $booking->invoice?->id,
                 'payment_date' => $data['payment_date'] ?? now(),
@@ -150,6 +156,7 @@ class FinancialService
                 'payment_type' => $data['payment_type'] ?? ($amount >= $previousBalance ? 'full' : 'partial'),
                 'payment_method' => $method,
                 'reference_number' => $data['reference_number'] ?? null,
+                'voucher_number' => $data['voucher_number'] ?? $booking->voucher_number,
                 'idempotency_key' => $data['idempotency_key'] ?? null,
                 'notes' => $data['notes'] ?? null,
                 'received_by' => Auth::id(),
@@ -185,6 +192,10 @@ class FinancialService
                     'created_by' => Auth::id(),
                 ]);
                 $cashSession->recalculateTotals();
+            }
+
+            if (empty($data['skip_ledger_post']) && ($booking->ledger_account_id || $booking->ledgerEntries()->exists())) {
+                $this->ledgerService->recordBookingPaymentToLedger($payment);
             }
 
             ActivityLog::record('payment_received', 'payments', "Recorded payment {$payment->payment_number} ({$amount})", $payment);

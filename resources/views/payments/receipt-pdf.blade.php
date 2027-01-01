@@ -11,15 +11,15 @@
     </style>
 </head>
 <body>
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
-<table class="no-border" style="border-bottom: 2px solid #173F78; margin-bottom: 14px; padding-bottom: 8px;">
+@php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
+<table class="no-border" style="border-bottom: 2px solid #30221B; margin-bottom: 14px; padding-bottom: 8px;">
     <tr>
         <td>
-            <h3 style="margin:0; color:#132C52;">{{ $appSettings['guest_house_name'] ?? 'Karista Guest House' }}</h3>
-            <div style="font-size:10px; color:#64748B;">{{ $appSettings['guest_house_address'] ?? '' }}</div>
+            <h3 style="margin:0; color:#211812;">{{ $appSettings['guest_house_name'] ?? 'Hotel Management System' }}</h3>
+            <div style="font-size:10px; color:#85786C;">{{ $appSettings['guest_house_address'] ?? '' }}</div>
         </td>
         <td style="text-align:right;">
-            <h3 style="margin:0; color:#173F78;">PAYMENT RECEIPT</h3>
+            <h3 style="margin:0; color:#30221B;">PAYMENT RECEIPT</h3>
             @if(!empty($isDuplicate))<div style="font-size:10px; font-weight:bold; color:#B45309;">DUPLICATE COPY</div>@endif
             <div><strong>No:</strong> {{ $receipt->receipt_number }}</div>
             <div><strong>Date:</strong> {{ $receipt->receipt_date?->format('d-m-Y h:i A') }}</div>
@@ -28,7 +28,7 @@
 </table>
 
 <table>
-    <tr><th>Booking ID</th><td>{{ $receipt->booking?->booking_number }} (Room {{ $receipt->booking?->room?->room_number }})</td></tr>
+    <tr><th>Booking ID</th><td>{{ $receipt->booking?->booking_number }} ({{ $receipt->booking?->room ? 'Room '.$receipt->booking->room->room_number : ($receipt->booking?->room_info ?? '-') }})</td></tr>
     <tr><th>Guest Name</th><td>{{ $receipt->guest?->full_name }} ({{ $receipt->guest?->phone }})</td></tr>
     <tr><th>Payment Method</th><td>{{ ucwords(str_replace('_', ' ', $receipt->payment_method)) }}</td></tr>
     <tr><th>Previous Balance</th><td>{{ $currency }} {{ number_format((float) $receipt->previous_balance, 2) }}</td></tr>

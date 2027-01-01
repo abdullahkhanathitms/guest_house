@@ -11,25 +11,25 @@ class SettingSeeder extends Seeder
     {
         $defaults = [
             // General
-            ['key' => 'guest_house_name', 'value' => 'Karista Guest House', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'guest_house_subtitle', 'value' => 'Management System', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'guest_house_tagline', 'value' => 'Your Comfort, Our Priority — 24/7', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'guest_house_address', 'value' => 'Main Bypass Road, Chona Factory Near Gup Shup Pizza Cafe, Mirpurkhas', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'guest_house_phone', 'value' => '+92 300 0000000', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'guest_house_email', 'value' => 'info@karistaguesthouse.com', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'guest_house_website', 'value' => 'https://karistaguesthouse.com', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'currency_symbol', 'value' => 'Rs.', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'currency_code', 'value' => 'PKR', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'timezone', 'value' => 'Asia/Karachi', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'date_format', 'value' => 'd-m-Y', 'group' => 'general', 'type' => 'string'],
-            ['key' => 'guest_rating', 'value' => '4.8', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'guest_house_name', 'value' => 'Hotel Management System', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'guest_house_subtitle', 'value' => 'Hospitality & Financial Ledger', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'guest_house_tagline', 'value' => 'Multi-Property Hospitality & Ledger Control', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'guest_house_address', 'value' => 'Main Hospitality District, Makkah & Madinah Operations', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'guest_house_phone', 'value' => '+966 50 000 0000', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'guest_house_email', 'value' => 'info@hotelmanagement.com', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'guest_house_website', 'value' => 'https://hotelmanagement.com', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'currency_symbol', 'value' => 'SAR', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'currency_code', 'value' => 'SAR', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'timezone', 'value' => 'Asia/Riyadh', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'date_format', 'value' => 'd-M-y', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'guest_rating', 'value' => '4.9', 'group' => 'general', 'type' => 'string'],
 
             // Branding / Promo card
             ['key' => 'logo_path', 'value' => '', 'group' => 'branding', 'type' => 'file'],
             ['key' => 'promo_image_path', 'value' => '', 'group' => 'branding', 'type' => 'file'],
-            ['key' => 'promo_title', 'value' => 'Karista Guest House', 'group' => 'branding', 'type' => 'string'],
-            ['key' => 'promo_description', 'value' => 'Luxury Rooms • 24/7 AC • Generator Backup | Secure & Fully Furnished', 'group' => 'branding', 'type' => 'string'],
-            ['key' => 'promo_badge_text', 'value' => 'Thank you for choosing us!', 'group' => 'branding', 'type' => 'string'],
+            ['key' => 'promo_title', 'value' => 'Hotel Management System', 'group' => 'branding', 'type' => 'string'],
+            ['key' => 'promo_description', 'value' => 'Multi-Hotel Operations • Group & PEX Reservations • Real-Time Financial Ledger', 'group' => 'branding', 'type' => 'string'],
+            ['key' => 'promo_badge_text', 'value' => 'Executive Hospitality Suite', 'group' => 'branding', 'type' => 'string'],
 
             // Financial
             ['key' => 'tax_percentage', 'value' => '0', 'group' => 'financial', 'type' => 'number'],

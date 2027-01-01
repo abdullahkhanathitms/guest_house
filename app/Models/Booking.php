@@ -15,15 +15,22 @@ class Booking extends Model
 
     protected $fillable = [
         'booking_number',
+        'voucher_number',
         'booking_date',
         'booking_type',
         'guest_id',
+        'haji_name_description',
+        'hotel_id',
+        'ledger_account_id',
         'room_id',
+        'room_info',
         'check_in_date',
         'check_out_date',
         'actual_check_in_at',
         'actual_check_out_at',
         'nights',
+        'persons',
+        'pricing_mode',
         'adults',
         'children',
         'room_price_per_night',
@@ -36,6 +43,7 @@ class Booking extends Model
         'tax_percentage',
         'tax_amount',
         'total_amount',
+        'manual_receivable_override',
         'paid_amount',
         'refunded_amount',
         'balance_amount',
@@ -43,6 +51,7 @@ class Booking extends Model
         'cancellation_reason',
         'cancelled_at',
         'notes',
+        'remarks',
         'created_by',
         'updated_by',
     ];
@@ -65,6 +74,7 @@ class Booking extends Model
             'tax_percentage' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
+            'manual_receivable_override' => 'decimal:2',
             'paid_amount' => 'decimal:2',
             'refunded_amount' => 'decimal:2',
             'balance_amount' => 'decimal:2',
@@ -81,6 +91,21 @@ class Booking extends Model
         return $this->belongsToMany(Guest::class, 'booking_guests')
             ->withPivot(['is_primary', 'relation'])
             ->withTimestamps();
+    }
+
+    public function hotel(): BelongsTo
+    {
+        return $this->belongsTo(Hotel::class);
+    }
+
+    public function ledgerAccount(): BelongsTo
+    {
+        return $this->belongsTo(LedgerAccount::class);
+    }
+
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(LedgerEntry::class);
     }
 
     public function room(): BelongsTo
@@ -127,12 +152,17 @@ class Booking extends Model
     {
         $servicesTotal = (float) $this->services()->sum('total_price');
         $chargesTotal = (float) $this->charges()->sum('amount');
-        $roomRent = round((float) $this->room_price_per_night * (int) $this->nights, 2);
+        $persons = max(1, (int) ($this->persons ?: ($this->adults + $this->children)));
+        $multiplier = ($this->pricing_mode ?? 'per_room') === 'per_person' ? $persons : 1;
+        $roomRent = round((float) $this->room_price_per_night * (int) $this->nights * $multiplier, 2);
 
         $subtotal = $roomRent + (float) $this->extra_bed_charges + $servicesTotal + $chargesTotal;
         $taxable = max(0, $subtotal - (float) $this->discount_amount);
         $taxAmount = round($taxable * ((float) $this->tax_percentage / 100), 2);
-        $totalAmount = round(max(0, $taxable + $taxAmount), 2);
+        $calculatedTotal = round(max(0, $taxable + $taxAmount), 2);
+        $totalAmount = $this->manual_receivable_override !== null
+            ? round(max(0, (float) $this->manual_receivable_override), 2)
+            : $calculatedTotal;
 
         $paidAmount = (float) $this->payments()->sum('amount');
         $refundedAmount = (float) $this->refunds()->sum('amount');

@@ -3,7 +3,7 @@
 @section('title', 'Invoices')
 
 @section('content')
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php use App\Support\HotelFormat; $currency = HotelFormat::currency($appSettings['currency_symbol'] ?? 'SAR'); @endphp
 
 <div class="gh-page-header">
     <div>
@@ -61,10 +61,10 @@
                     <td>{{ $inv->invoice_date?->format('d-m-Y') }}</td>
                     <td><a href="{{ route('bookings.show', $inv->booking) }}">{{ $inv->booking?->booking_number }}</a></td>
                     <td>{{ $inv->guest?->full_name }}</td>
-                    <td>{{ $inv->booking?->room?->room_number }}</td>
-                    <td class="fw-semibold">{{ $currency }} {{ number_format((float) $inv->total_amount, 0) }}</td>
-                    <td class="text-success">{{ $currency }} {{ number_format((float) $inv->paid_amount, 0) }}</td>
-                    <td class="{{ $inv->balance_amount > 0 ? 'text-danger fw-bold' : '' }}">{{ $currency }} {{ number_format((float) $inv->balance_amount, 0) }}</td>
+                    <td>{{ $inv->booking?->room ? 'Room '.$inv->booking->room->room_number : ($inv->booking?->room_info ?? '-') }}</td>
+                    <td class="fw-semibold">{{ HotelFormat::money($inv->total_amount, $currency) }}</td>
+                    <td class="text-success">{{ HotelFormat::money($inv->paid_amount, $currency) }}</td>
+                    <td class="{{ $inv->balance_amount > 0 ? 'text-danger fw-bold' : '' }}">{{ HotelFormat::money($inv->balance_amount, $currency) }}</td>
                     <td><span class="gh-badge gh-badge-{{ $inv->payment_status }}">{{ ucfirst($inv->payment_status) }}</span></td>
                     <td class="text-end text-nowrap">
                         <a href="{{ route('invoices.show', $inv) }}" class="btn btn-sm btn-outline-navy" title="View"><i class="bi bi-eye"></i></a>
@@ -93,7 +93,7 @@
                             @csrf
                             <div>
                                 <strong>{{ $bk->booking_number }}</strong> — {{ $bk->guest?->full_name }}
-                                <div class="small text-muted">Room {{ $bk->room?->room_number }} | {{ $currency }} {{ number_format((float) $bk->total_amount, 0) }}</div>
+                                <div class="small text-muted">{{ $bk->room ? 'Room '.$bk->room->room_number : ($bk->room_info ?? '-') }} | {{ HotelFormat::money($bk->total_amount, $currency) }}</div>
                             </div>
                             <button type="submit" class="btn btn-sm btn-navy">Generate</button>
                         </form>

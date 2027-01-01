@@ -28,6 +28,8 @@ class Guest extends Model
         'visa_number',
         'visa_expiry',
         'guest_type',
+        'is_group',
+        'group_description',
         'photo_path',
         'cnic_front_path',
         'cnic_back_path',
@@ -39,6 +41,7 @@ class Guest extends Model
     {
         return [
             'visa_expiry' => 'date',
+            'is_group' => 'boolean',
         ];
     }
 
@@ -72,6 +75,19 @@ class Guest extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(LedgerEntry::class);
+    }
+
+    public function canBeDeleted(): bool
+    {
+        return ! $this->bookings()->withTrashed()->exists()
+            && ! $this->payments()->withTrashed()->exists()
+            && ! $this->invoices()->withTrashed()->exists()
+            && ! $this->ledgerEntries()->withTrashed()->exists();
     }
 
     public function creator(): BelongsTo

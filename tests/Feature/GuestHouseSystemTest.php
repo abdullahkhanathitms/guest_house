@@ -79,12 +79,12 @@ class GuestHouseSystemTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Karista Guest House')
+            ->assertSee('Hotel Management System')
             ->assertSee('Sales Overview')
-            ->assertSee('Room Status')
+            ->assertSee('Room Occupancy Overview')
             ->assertSee('Quick Actions')
             ->assertSee('Recent Bookings')
-            ->assertSee("Today's Summary", false);
+            ->assertSee('Recent Financial Ledger Transactions');
 
         foreach ([7, 30, 90] as $range) {
             $this->getJson("/dashboard/sales-overview?range={$range}")

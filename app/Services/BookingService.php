@@ -18,7 +18,8 @@ use Illuminate\Validation\ValidationException;
 class BookingService
 {
     public function __construct(
-        private readonly FinancialService $financialService
+        private readonly FinancialService $financialService,
+        private readonly LedgerService $ledgerService
     ) {}
 
     /**
@@ -27,7 +28,10 @@ class BookingService
     public function createBooking(array $data): Booking
     {
         return DB::transaction(function () use ($data): Booking {
-            $room = Room::query()->lockForUpdate()->findOrFail($data['room_id']);
+            $room = ! empty($data['room_id'])
+                ? Room::query()->lockForUpdate()->findOrFail($data['room_id'])
+                : null;
+
             $checkIn = Carbon::parse($data['check_in_date'])->startOfDay();
             $checkOut = Carbon::parse($data['check_out_date'])->startOfDay();
 
@@ -37,20 +41,27 @@ class BookingService
                 ]);
             }
 
-            if (! $room->isAvailableForDates($checkIn, $checkOut)) {
+            if ($room && ! $room->isAvailableForDates($checkIn, $checkOut)) {
                 throw ValidationException::withMessages([
                     'room_id' => "Room {$room->room_number} is not available for the selected dates.",
                 ]);
             }
 
-            $nights = max(1, (int) $checkIn->diffInDays($checkOut));
+            $nights = isset($data['nights']) && (int) $data['nights'] > 0
+                ? (int) $data['nights']
+                : max(1, (int) $checkIn->diffInDays($checkOut));
+
+            $persons = max(1, (int) ($data['persons'] ?? (($data['adults'] ?? 1) + ($data['children'] ?? 0))));
+            $adults = max(1, (int) ($data['adults'] ?? $persons));
+            $children = max(0, (int) ($data['children'] ?? 0));
+            $pricingMode = ($data['pricing_mode'] ?? 'per_room') === 'per_person' ? 'per_person' : 'per_room';
+
             $pricePerNight = isset($data['room_price_per_night'])
                 ? (float) $data['room_price_per_night']
-                : $room->effective_price;
-            $roomRent = round($pricePerNight * $nights, 2);
+                : ($room ? $room->effective_price : (float) Setting::getValue('default_room_price', 0));
 
             $extraBeds = (int) ($data['extra_beds'] ?? 0);
-            $extraBedRate = (float) ($data['extra_bed_charge_per_night'] ?? $room->extra_bed_price ?? Setting::getValue('extra_bed_default_charge', 1500));
+            $extraBedRate = (float) ($data['extra_bed_charge_per_night'] ?? $room?->extra_bed_price ?? Setting::getValue('extra_bed_default_charge', 1500));
             $extraBedCharges = isset($data['extra_bed_charges'])
                 ? (float) $data['extra_bed_charges']
                 : round($extraBeds * $extraBedRate * $nights, 2);
@@ -63,20 +74,36 @@ class BookingService
             $bookingType = $data['booking_type'] ?? 'advance';
             $initialStatus = $bookingType === 'walk_in' && $checkIn->isToday() ? 'checked_in' : 'reserved';
 
+            $hotelId = ! empty($data['hotel_id']) ? (int) $data['hotel_id'] : $room?->hotel_id;
+            $ledgerAccountId = ! empty($data['ledger_account_id'])
+                ? (int) $data['ledger_account_id']
+                : $this->ledgerService->ensureDefaultAccount()->id;
+
+            $manualOverride = isset($data['manual_receivable_override']) && $data['manual_receivable_override'] !== '' && $data['manual_receivable_override'] !== null
+                ? round((float) $data['manual_receivable_override'], 2)
+                : null;
+
             $booking = Booking::create([
                 'booking_number' => NumberSequenceService::nextBookingNumber(),
+                'voucher_number' => $data['voucher_number'] ?? null,
                 'booking_date' => $data['booking_date'] ?? now()->toDateString(),
                 'booking_type' => $bookingType,
                 'guest_id' => $data['guest_id'],
-                'room_id' => $room->id,
+                'haji_name_description' => $data['haji_name_description'] ?? null,
+                'hotel_id' => $hotelId,
+                'ledger_account_id' => $ledgerAccountId,
+                'room_id' => $room?->id,
+                'room_info' => $data['room_info'] ?? ($room ? ($room->room_info ?: "Room {$room->room_number}") : null),
                 'check_in_date' => $checkIn->toDateString(),
                 'check_out_date' => $checkOut->toDateString(),
                 'actual_check_in_at' => $initialStatus === 'checked_in' ? now() : null,
                 'nights' => $nights,
-                'adults' => (int) ($data['adults'] ?? 1),
-                'children' => (int) ($data['children'] ?? 0),
+                'persons' => $persons,
+                'pricing_mode' => $pricingMode,
+                'adults' => $adults,
+                'children' => $children,
                 'room_price_per_night' => $pricePerNight,
-                'room_rent_total' => $roomRent,
+                'room_rent_total' => 0,
                 'extra_beds' => $extraBeds,
                 'extra_bed_charges' => $extraBedCharges,
                 'additional_services_total' => 0,
@@ -85,14 +112,21 @@ class BookingService
                 'tax_percentage' => $taxPercent,
                 'tax_amount' => 0,
                 'total_amount' => 0,
+                'manual_receivable_override' => $manualOverride,
                 'paid_amount' => 0,
                 'refunded_amount' => 0,
                 'balance_amount' => 0,
                 'status' => $initialStatus,
                 'notes' => $data['notes'] ?? null,
+                'remarks' => $data['remarks'] ?? ($data['notes'] ?? null),
                 'created_by' => Auth::id(),
                 'updated_by' => Auth::id(),
             ]);
+
+            if (empty($booking->haji_name_description)) {
+                $booking->loadMissing('guest');
+                $booking->update(['haji_name_description' => $booking->guest?->full_name]);
+            }
 
             $booking->guests()->syncWithoutDetaching([
                 $data['guest_id'] => ['is_primary' => true, 'relation' => 'Primary Guest'],
@@ -131,28 +165,134 @@ class BookingService
             $booking->recalculateTotals();
             $booking->refresh();
 
-            $this->syncRoomStatusFromBookings($room);
+            if ($room) {
+                $this->syncRoomStatusFromBookings($room);
+            }
 
-            $advanceAmount = (float) ($data['advance_payment'] ?? 0);
+            $advanceAmount = round((float) ($data['advance_payment'] ?? 0), 2);
             if ($advanceAmount > 0) {
                 $this->financialService->recordPayment($booking, [
                     'amount' => $advanceAmount,
                     'payment_type' => $advanceAmount >= (float) $booking->total_amount ? 'full' : 'advance',
                     'payment_method' => $data['payment_method'] ?? 'cash',
+                    'payment_date' => $data['booking_date'] ?? now(),
                     'reference_number' => $data['payment_reference'] ?? null,
-                    'notes' => 'Advance payment at booking creation',
+                    'voucher_number' => $booking->voucher_number,
+                    'hotel_id' => $booking->hotel_id,
+                    'ledger_account_id' => $booking->ledger_account_id,
+                    'notes' => $data['payment_notes'] ?? 'Payment recorded at booking creation',
                     'idempotency_key' => $data['idempotency_key'] ?? null,
+                    'skip_ledger_post' => true,
                 ]);
             }
 
+            if (empty($data['skip_ledger'])) {
+                $this->ledgerService->syncBookingToLedger($booking->fresh(), $advanceAmount, 'Booking created');
+            }
+
+            $roomLabel = $room ? "Room {$room->room_number}" : ($booking->room_info ?: 'Group Accommodation');
             ActivityLog::record(
                 'created',
                 'bookings',
-                "Created booking {$booking->booking_number} for Room {$room->room_number}",
+                "Created booking {$booking->booking_number} ({$roomLabel})",
                 $booking
             );
 
-            return $booking->fresh(['guest', 'room', 'services', 'charges', 'payments']);
+            return $booking->fresh(['guest', 'hotel', 'room', 'services', 'charges', 'payments', 'ledgerAccount']);
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updateBooking(Booking $booking, array $data): Booking
+    {
+        return DB::transaction(function () use ($booking, $data): Booking {
+            $booking = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+
+            $checkIn = isset($data['check_in_date'])
+                ? Carbon::parse($data['check_in_date'])->startOfDay()
+                : Carbon::parse($booking->check_in_date)->startOfDay();
+            $checkOut = isset($data['check_out_date'])
+                ? Carbon::parse($data['check_out_date'])->startOfDay()
+                : Carbon::parse($booking->check_out_date)->startOfDay();
+
+            if ($checkOut->lte($checkIn)) {
+                throw ValidationException::withMessages([
+                    'check_out_date' => 'Check-out date must be after the check-in date.',
+                ]);
+            }
+
+            $oldRoomId = $booking->room_id;
+            $newRoomId = array_key_exists('room_id', $data)
+                ? (! empty($data['room_id']) ? (int) $data['room_id'] : null)
+                : $oldRoomId;
+
+            $room = $newRoomId ? Room::query()->lockForUpdate()->findOrFail($newRoomId) : null;
+            if ($room && ! $room->isAvailableForDates($checkIn, $checkOut, $booking->id)) {
+                throw ValidationException::withMessages([
+                    'room_id' => "Room {$room->room_number} is not available for the selected dates.",
+                ]);
+            }
+
+            $nights = isset($data['nights']) && (int) $data['nights'] > 0
+                ? (int) $data['nights']
+                : max(1, (int) $checkIn->diffInDays($checkOut));
+
+            $persons = max(1, (int) ($data['persons'] ?? $booking->persons ?? (($data['adults'] ?? $booking->adults) + ($data['children'] ?? $booking->children))));
+
+            $manualOverride = array_key_exists('manual_receivable_override', $data)
+                ? ($data['manual_receivable_override'] !== '' && $data['manual_receivable_override'] !== null
+                    ? round((float) $data['manual_receivable_override'], 2)
+                    : null)
+                : $booking->manual_receivable_override;
+
+            $booking->update([
+                'booking_date' => $data['booking_date'] ?? $booking->booking_date,
+                'voucher_number' => array_key_exists('voucher_number', $data) ? $data['voucher_number'] : $booking->voucher_number,
+                'haji_name_description' => array_key_exists('haji_name_description', $data) ? $data['haji_name_description'] : $booking->haji_name_description,
+                'hotel_id' => array_key_exists('hotel_id', $data) ? ($data['hotel_id'] ?: null) : ($room?->hotel_id ?? $booking->hotel_id),
+                'ledger_account_id' => array_key_exists('ledger_account_id', $data) ? ($data['ledger_account_id'] ?: $booking->ledger_account_id) : $booking->ledger_account_id,
+                'room_id' => $newRoomId,
+                'room_info' => array_key_exists('room_info', $data) ? $data['room_info'] : $booking->room_info,
+                'check_in_date' => $checkIn->toDateString(),
+                'check_out_date' => $checkOut->toDateString(),
+                'nights' => $nights,
+                'persons' => $persons,
+                'pricing_mode' => $data['pricing_mode'] ?? $booking->pricing_mode,
+                'adults' => (int) ($data['adults'] ?? $booking->adults),
+                'children' => (int) ($data['children'] ?? $booking->children),
+                'room_price_per_night' => $data['room_price_per_night'],
+                'extra_beds' => $data['extra_beds'] ?? $booking->extra_beds,
+                'extra_bed_charges' => $data['extra_bed_charges'] ?? $booking->extra_bed_charges,
+                'discount_amount' => $data['discount_amount'] ?? $booking->discount_amount,
+                'tax_percentage' => $data['tax_percentage'] ?? $booking->tax_percentage,
+                'manual_receivable_override' => $manualOverride,
+                'notes' => array_key_exists('notes', $data) ? $data['notes'] : $booking->notes,
+                'remarks' => array_key_exists('remarks', $data) ? $data['remarks'] : ($data['notes'] ?? $booking->remarks),
+                'updated_by' => Auth::id(),
+            ]);
+
+            $booking->recalculateTotals();
+            $booking->refresh();
+
+            if ($oldRoomId && $oldRoomId !== $newRoomId) {
+                $oldRoom = Room::query()->lockForUpdate()->find($oldRoomId);
+                if ($oldRoom) {
+                    $this->syncRoomStatusFromBookings($oldRoom);
+                }
+            }
+            if ($room) {
+                $this->syncRoomStatusFromBookings($room);
+            }
+
+            if ($booking->ledger_account_id || $booking->ledgerEntries()->exists()) {
+                $this->ledgerService->syncBookingToLedger($booking, null, $data['change_reason'] ?? 'Booking updated');
+            }
+
+            ActivityLog::record('updated', 'bookings', "Updated booking {$booking->booking_number}", $booking);
+
+            return $booking->fresh(['guest', 'hotel', 'room', 'ledgerAccount']);
         });
     }
 
@@ -167,21 +307,21 @@ class BookingService
                 ]);
             }
 
-            $room = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
-            if ($room->status === 'occupied') {
-                throw ValidationException::withMessages([
-                    'room_id' => "Room {$room->room_number} is currently occupied by another guest.",
-                ]);
+            if ($booking->room_id) {
+                $room = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
+                if ($room->status === 'occupied') {
+                    throw ValidationException::withMessages([
+                        'room_id' => "Room {$room->room_number} is currently occupied by another guest.",
+                    ]);
+                }
+
+                $room->update(['status' => 'occupied']);
             }
 
             $booking->update([
                 'status' => 'checked_in',
                 'actual_check_in_at' => now(),
                 'updated_by' => Auth::id(),
-            ]);
-
-            $room->update([
-                'status' => 'occupied',
             ]);
 
             ActivityLog::record('check_in', 'bookings', "Checked in booking {$booking->booking_number}", $booking);
@@ -221,11 +361,17 @@ class BookingService
 
             $booking->recalculateTotals();
 
-            $room = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
-            $room->update([
-                'status' => 'cleaning',
-                'cleaning_status' => 'dirty',
-            ]);
+            if ($booking->room_id) {
+                $room = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
+                $room->update([
+                    'status' => 'cleaning',
+                    'cleaning_status' => 'dirty',
+                ]);
+            }
+
+            if ($lateCheckoutCharge > 0 && ($booking->ledger_account_id || $booking->ledgerEntries()->exists())) {
+                $this->ledgerService->syncBookingToLedger($booking->fresh(), null, 'Late check-out charge applied');
+            }
 
             ActivityLog::record('check_out', 'bookings', "Checked out booking {$booking->booking_number}", $booking);
 
@@ -254,11 +400,13 @@ class BookingService
                 ]);
             }
 
-            $room = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
-            if (! $room->isAvailableForDates($checkIn, $newOut, $booking->id)) {
-                throw ValidationException::withMessages([
-                    'check_out_date' => "Room {$room->room_number} is already booked during the extended dates.",
-                ]);
+            if ($booking->room_id) {
+                $room = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
+                if (! $room->isAvailableForDates($checkIn, $newOut, $booking->id)) {
+                    throw ValidationException::withMessages([
+                        'check_out_date' => "Room {$room->room_number} is already booked during the extended dates.",
+                    ]);
+                }
             }
 
             $newNights = max(1, (int) $checkIn->diffInDays($newOut));
@@ -272,7 +420,7 @@ class BookingService
                 BookingCharge::create([
                     'booking_id' => $booking->id,
                     'charge_type' => 'extra_stay',
-                    'description' => "Extra Stay Fee (extended to {$newOut->format('d-m-Y')})",
+                    'description' => "Extra Stay Fee (extended to {$newOut->format('d-M-y')})",
                     'amount' => $extraStayCharge,
                     'charge_date' => now()->toDateString(),
                     'added_by' => Auth::id(),
@@ -280,6 +428,10 @@ class BookingService
             }
 
             $booking->recalculateTotals();
+            if ($booking->ledger_account_id || $booking->ledgerEntries()->exists()) {
+                $this->ledgerService->syncBookingToLedger($booking->fresh(), null, "Stay extended to {$newOut->format('d-M-y')}");
+            }
+
             ActivityLog::record('extended', 'bookings', "Extended booking {$booking->booking_number} to {$newOut->toDateString()}", $booking);
 
             return $booking->fresh();
@@ -297,10 +449,10 @@ class BookingService
                 ]);
             }
 
-            $oldRoom = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
+            $oldRoom = $booking->room_id ? Room::query()->lockForUpdate()->find($booking->room_id) : null;
             $newRoom = Room::query()->lockForUpdate()->findOrFail($newRoomId);
 
-            if ($oldRoom->id === $newRoom->id) {
+            if ($oldRoom && $oldRoom->id === $newRoom->id) {
                 return $booking;
             }
 
@@ -315,6 +467,8 @@ class BookingService
 
             $booking->update([
                 'room_id' => $newRoom->id,
+                'hotel_id' => $newRoom->hotel_id ?? $booking->hotel_id,
+                'room_info' => $newRoom->room_info ?: "Room {$newRoom->room_number}",
                 'room_price_per_night' => $adjustRate ? $newRoom->effective_price : $booking->room_price_per_night,
                 'updated_by' => Auth::id(),
             ]);
@@ -322,17 +476,26 @@ class BookingService
             $booking->recalculateTotals();
 
             if ($booking->status === 'checked_in') {
-                $oldRoom->update(['status' => 'cleaning', 'cleaning_status' => 'dirty']);
+                if ($oldRoom) {
+                    $oldRoom->update(['status' => 'cleaning', 'cleaning_status' => 'dirty']);
+                }
                 $newRoom->update(['status' => 'occupied']);
             } else {
-                $this->syncRoomStatusFromBookings($oldRoom);
+                if ($oldRoom) {
+                    $this->syncRoomStatusFromBookings($oldRoom);
+                }
                 $this->syncRoomStatusFromBookings($newRoom);
             }
 
+            if ($booking->ledger_account_id || $booking->ledgerEntries()->exists()) {
+                $this->ledgerService->syncBookingToLedger($booking->fresh(), null, "Room assigned/changed to {$newRoom->room_number}");
+            }
+
+            $fromText = $oldRoom ? "Room {$oldRoom->room_number}" : 'Unassigned';
             ActivityLog::record(
                 'room_changed',
                 'bookings',
-                "Changed booking {$booking->booking_number} from Room {$oldRoom->room_number} to Room {$newRoom->room_number}",
+                "Changed booking {$booking->booking_number} from {$fromText} to Room {$newRoom->room_number}",
                 $booking
             );
 
@@ -373,8 +536,14 @@ class BookingService
                 ]);
             }
 
-            $room = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
-            $this->syncRoomStatusFromBookings($room);
+            if ($booking->room_id) {
+                $room = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
+                $this->syncRoomStatusFromBookings($room);
+            }
+
+            if ($booking->ledger_account_id || $booking->ledgerEntries()->exists()) {
+                $this->ledgerService->syncBookingToLedger($booking->fresh(), null, "Booking cancelled: {$reason}");
+            }
 
             ActivityLog::record('cancelled', 'bookings', "Cancelled booking {$booking->booking_number}: {$reason}", $booking);
 
@@ -385,7 +554,7 @@ class BookingService
     public function generateOrRefreshInvoice(Booking $booking, ?string $notes = null): Invoice
     {
         return DB::transaction(function () use ($booking, $notes): Invoice {
-            $booking = Booking::with(['services', 'charges', 'room'])->findOrFail($booking->id);
+            $booking = Booking::with(['services', 'charges', 'room', 'hotel'])->findOrFail($booking->id);
             $booking->recalculateTotals();
             $booking->refresh();
 
@@ -437,11 +606,22 @@ class BookingService
                 $invoice->items()->delete();
             }
 
+            $hotelPrefix = $booking->hotel ? "{$booking->hotel->name} — " : '';
+            $roomLabel = $booking->room
+                ? "Room {$booking->room->room_number} ({$booking->room->room_name})"
+                : ($booking->room_info ?: 'Accommodation');
+            $qty = ($booking->pricing_mode ?? 'per_room') === 'per_person'
+                ? max(1, (int) ($booking->persons ?: 1)) * max(1, (int) $booking->nights)
+                : max(1, (int) $booking->nights);
+            $unitDescription = ($booking->pricing_mode ?? 'per_room') === 'per_person'
+                ? "{$hotelPrefix}{$roomLabel} - {$booking->persons} person(s) x {$booking->nights} night(s)"
+                : "{$hotelPrefix}{$roomLabel} - {$booking->nights} night(s)";
+
             InvoiceItem::create([
                 'invoice_id' => $invoice->id,
-                'description' => "Room {$booking->room->room_number} ({$booking->room->room_name}) - {$booking->nights} night(s)",
+                'description' => $unitDescription,
                 'item_type' => 'room',
-                'quantity' => $booking->nights,
+                'quantity' => $qty,
                 'unit_price' => $booking->room_price_per_night,
                 'total_price' => $booking->room_rent_total,
             ]);

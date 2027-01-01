@@ -10,6 +10,12 @@
     </div>
     <div class="d-flex gap-2 align-items-center">
         <form method="GET" action="{{ route('rooms.calendar') }}" class="d-flex gap-2">
+            <select name="hotel_id" class="form-select form-select-sm">
+                <option value="">All Hotels</option>
+                @foreach($hotels as $ht)
+                    <option value="{{ $ht->id }}" {{ ($hotelId ?? '') == $ht->id ? 'selected' : '' }}>{{ $ht->name }}</option>
+                @endforeach
+            </select>
             <input type="month" name="month" value="{{ $month }}" class="form-control form-control-sm">
             <button type="submit" class="btn btn-sm btn-navy">Go</button>
         </form>

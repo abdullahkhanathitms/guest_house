@@ -3,7 +3,7 @@
 @section('title', 'Receipt ' . $receipt->receipt_number)
 
 @section('content')
-@php $currency = $appSettings['currency_symbol'] ?? 'Rs.'; @endphp
+@php $currency = $appSettings['currency_symbol'] ?? 'SAR'; @endphp
 
 <div class="gh-page-header no-print">
     <div>
@@ -21,7 +21,7 @@
     <div class="d-flex justify-content-between border-bottom pb-3 mb-3">
         <div>
             <h4 class="fw-bold mb-1" style="font-family: Georgia, serif; color: var(--gh-navy-dark);">
-                {{ $appSettings['guest_house_name'] ?? 'Karista Guest House' }}
+                {{ $appSettings['guest_house_name'] ?? 'Hotel Management System' }}
             </h4>
             <div class="small text-muted">{{ $appSettings['guest_house_address'] ?? '' }}</div>
             <div class="small text-muted">{{ $appSettings['guest_house_phone'] ?? '' }}</div>
@@ -35,7 +35,7 @@
     </div>
 
     <table class="table table-bordered small mb-4">
-        <tr><th class="bg-light" style="width: 38%;">Booking ID</th><td>{{ $receipt->booking?->booking_number }} (Room {{ $receipt->booking?->room?->room_number }})</td></tr>
+        <tr><th class="bg-light" style="width: 38%;">Booking ID</th><td>{{ $receipt->booking?->booking_number }} ({{ $receipt->booking?->room ? 'Room '.$receipt->booking->room->room_number : ($receipt->booking?->room_info ?? '-') }})</td></tr>
         <tr><th class="bg-light">Guest Name</th><td class="fw-semibold">{{ $receipt->guest?->full_name }} ({{ $receipt->guest?->phone }})</td></tr>
         <tr><th class="bg-light">Payment Method</th><td>{{ ucwords(str_replace('_', ' ', $receipt->payment_method)) }}</td></tr>
         <tr><th class="bg-light">Previous Balance</th><td>{{ $currency }} {{ number_format((float) $receipt->previous_balance, 2) }}</td></tr>

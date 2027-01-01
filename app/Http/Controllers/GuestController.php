@@ -22,10 +22,12 @@ class GuestController extends Controller
         if ($search = $request->string('search')->trim()->toString()) {
             $query->where(function ($q) use ($search): void {
                 $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('group_description', 'like', "%{$search}%")
                     ->orWhere('guest_code', 'like', "%{$search}%")
                     ->orWhere('cnic', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('passport_number', 'like', "%{$search}%");
+                    ->orWhere('passport_number', 'like', "%{$search}%")
+                    ->orWhere('notes', 'like', "%{$search}%");
             });
         }
 
@@ -49,19 +51,21 @@ class GuestController extends Controller
     {
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
+            'group_description' => ['nullable', 'string', 'max:255'],
+            'is_group' => ['nullable', 'boolean'],
             'father_husband_name' => ['nullable', 'string', 'max:255'],
             'cnic' => ['nullable', 'string', 'max:30'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30'],
             'alternate_phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'city' => ['nullable', 'string', 'max:100'],
-            'country' => ['required', 'string', 'max:100'],
-            'nationality' => ['required', 'string', 'max:100'],
+            'country' => ['nullable', 'string', 'max:100'],
+            'nationality' => ['nullable', 'string', 'max:100'],
             'passport_number' => ['nullable', 'string', 'max:50'],
             'visa_number' => ['nullable', 'string', 'max:80'],
             'visa_expiry' => ['nullable', 'date'],
-            'guest_type' => ['required', 'in:local,foreign,corporate,vip'],
+            'guest_type' => ['required', 'in:local,foreign,corporate,vip,group'],
             'notes' => ['nullable', 'string'],
             'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'cnic_front' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
@@ -71,15 +75,17 @@ class GuestController extends Controller
         $guest = Guest::create([
             'guest_code' => NumberSequenceService::nextGuestCode(),
             'full_name' => $validated['full_name'],
+            'group_description' => $validated['group_description'] ?? null,
+            'is_group' => $request->boolean('is_group') || $validated['guest_type'] === 'group',
             'father_husband_name' => $validated['father_husband_name'] ?? null,
             'cnic' => $validated['cnic'] ?? null,
-            'phone' => $validated['phone'],
+            'phone' => $validated['phone'] ?? null,
             'alternate_phone' => $validated['alternate_phone'] ?? null,
             'email' => $validated['email'] ?? null,
             'address' => $validated['address'] ?? null,
             'city' => $validated['city'] ?? null,
-            'country' => $validated['country'],
-            'nationality' => $validated['nationality'],
+            'country' => $validated['country'] ?: 'Saudi Arabia',
+            'nationality' => $validated['nationality'] ?: 'International',
             'passport_number' => $validated['passport_number'] ?? null,
             'visa_number' => $validated['visa_number'] ?? null,
             'visa_expiry' => $validated['visa_expiry'] ?? null,
@@ -89,9 +95,9 @@ class GuestController extends Controller
         ]);
 
         $this->storeSecureFiles($request, $guest);
-        ActivityLog::record('created', 'guests', "Registered guest {$guest->full_name} ({$guest->guest_code})", $guest);
+        ActivityLog::record('created', 'guests', "Registered guest/group {$guest->full_name} ({$guest->guest_code})", $guest);
 
-        return redirect()->route('guests.show', $guest)->with('success', "Guest {$guest->full_name} registered successfully.");
+        return redirect()->route('guests.show', $guest)->with('success', "Guest / Group {$guest->full_name} registered successfully.");
     }
 
     public function show(Guest $guest): View
@@ -99,9 +105,11 @@ class GuestController extends Controller
         $guest->load([
             'documents',
             'bookings.room',
+            'bookings.hotel',
             'payments.receipt',
             'refunds',
             'invoices',
+            'ledgerEntries.hotel',
         ]);
 
         return view('guests.show', compact('guest'));
@@ -116,31 +124,51 @@ class GuestController extends Controller
     {
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
+            'group_description' => ['nullable', 'string', 'max:255'],
+            'is_group' => ['nullable', 'boolean'],
             'father_husband_name' => ['nullable', 'string', 'max:255'],
             'cnic' => ['nullable', 'string', 'max:30'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30'],
             'alternate_phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'city' => ['nullable', 'string', 'max:100'],
-            'country' => ['required', 'string', 'max:100'],
-            'nationality' => ['required', 'string', 'max:100'],
+            'country' => ['nullable', 'string', 'max:100'],
+            'nationality' => ['nullable', 'string', 'max:100'],
             'passport_number' => ['nullable', 'string', 'max:50'],
             'visa_number' => ['nullable', 'string', 'max:80'],
             'visa_expiry' => ['nullable', 'date'],
-            'guest_type' => ['required', 'in:local,foreign,corporate,vip'],
+            'guest_type' => ['required', 'in:local,foreign,corporate,vip,group'],
             'notes' => ['nullable', 'string'],
             'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'cnic_front' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'cnic_back' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ]);
 
-        $guest->update(collect($validated)->except(['photo', 'cnic_front', 'cnic_back'])->all());
+        $payload = collect($validated)->except(['photo', 'cnic_front', 'cnic_back'])->all();
+        $payload['is_group'] = $request->boolean('is_group') || $validated['guest_type'] === 'group';
+        $payload['country'] = $validated['country'] ?: $guest->country;
+        $payload['nationality'] = $validated['nationality'] ?: $guest->nationality;
+
+        $guest->update($payload);
         $this->storeSecureFiles($request, $guest);
 
-        ActivityLog::record('updated', 'guests', "Updated guest {$guest->full_name}", $guest);
+        ActivityLog::record('updated', 'guests', "Updated guest/group {$guest->full_name}", $guest);
 
-        return redirect()->route('guests.show', $guest)->with('success', 'Guest profile updated.');
+        return redirect()->route('guests.show', $guest)->with('success', 'Guest / Group profile updated.');
+    }
+
+    public function destroy(Guest $guest): RedirectResponse
+    {
+        if (! $guest->canBeDeleted()) {
+            return back()->with('error', "Guest {$guest->full_name} cannot be deleted because they have linked bookings, payments, or ledger transactions.");
+        }
+
+        $name = $guest->full_name;
+        $guest->delete();
+        ActivityLog::record('deleted', 'guests', "Deleted guest/group {$name}", $guest);
+
+        return redirect()->route('guests.index')->with('success', "Guest / Group {$name} deleted.");
     }
 
     public function uploadDocument(Request $request, Guest $guest): RedirectResponse

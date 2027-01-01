@@ -6,7 +6,9 @@ use App\Http\Controllers\CashManagementController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\GuestController;
+use App\Http\Controllers\HotelController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\LedgerController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PoliceReportController;
 use App\Http\Controllers\ProfileController;
@@ -45,6 +47,31 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('permission:dashboard.view')
         ->name('dashboard.sales-overview');
 
+    // Hotels / Properties Module
+    Route::prefix('hotels')->name('hotels.')->group(function (): void {
+        Route::get('/', [HotelController::class, 'index'])->middleware('permission:hotels.view')->name('index');
+        Route::get('/create', [HotelController::class, 'create'])->middleware('permission:hotels.manage')->name('create');
+        Route::post('/', [HotelController::class, 'store'])->middleware('permission:hotels.manage')->name('store');
+        Route::get('/{hotel}', [HotelController::class, 'show'])->middleware('permission:hotels.view')->name('show');
+        Route::get('/{hotel}/edit', [HotelController::class, 'edit'])->middleware('permission:hotels.manage')->name('edit');
+        Route::put('/{hotel}', [HotelController::class, 'update'])->middleware('permission:hotels.manage')->name('update');
+        Route::delete('/{hotel}', [HotelController::class, 'destroy'])->middleware('permission:hotels.manage')->name('destroy');
+    });
+
+    // Financial Ledger Module
+    Route::prefix('ledger')->name('ledger.')->group(function (): void {
+        Route::get('/', [LedgerController::class, 'index'])->middleware('permission:ledger.view')->name('index');
+        Route::get('/print', [LedgerController::class, 'print'])->middleware('permission:ledger.view|ledger.export')->name('print');
+        Route::get('/pdf', [LedgerController::class, 'pdf'])->middleware('permission:ledger.view|ledger.export')->name('pdf');
+        Route::get('/excel', [LedgerController::class, 'excel'])->middleware('permission:ledger.view|ledger.export')->name('excel');
+        Route::post('/accounts', [LedgerController::class, 'storeAccount'])->middleware('permission:ledger.manage')->name('accounts.store');
+        Route::put('/accounts/{account}', [LedgerController::class, 'updateAccount'])->middleware('permission:ledger.manage')->name('accounts.update');
+        Route::post('/entries', [LedgerController::class, 'storeEntry'])->middleware('permission:ledger.manage')->name('entries.store');
+        Route::put('/entries/{entry}', [LedgerController::class, 'updateEntry'])->middleware('permission:ledger.manage')->name('entries.update');
+        Route::post('/entries/{entry}/move', [LedgerController::class, 'moveEntry'])->middleware('permission:ledger.manage')->name('entries.move');
+        Route::delete('/entries/{entry}', [LedgerController::class, 'destroyEntry'])->middleware('permission:ledger.manage')->name('entries.destroy');
+    });
+
     // Bookings Module
     Route::prefix('bookings')->name('bookings.')->group(function (): void {
         Route::get('/', [BookingController::class, 'index'])->middleware('permission:bookings.view')->name('index');
@@ -75,6 +102,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/{room}/edit', [RoomController::class, 'edit'])->middleware('permission:rooms.manage')->name('edit');
         Route::put('/{room}', [RoomController::class, 'update'])->middleware('permission:rooms.manage')->name('update');
         Route::delete('/{room}', [RoomController::class, 'destroy'])->middleware('permission:rooms.manage')->name('destroy');
+        Route::delete('/{room}/images/{image}', [RoomController::class, 'destroyImage'])->middleware('permission:rooms.manage')->name('images.destroy');
         Route::patch('/{room}/status', [RoomController::class, 'updateStatus'])->middleware('permission:rooms.view')->name('status.update');
         Route::post('/{room}/maintenance', [RoomController::class, 'storeMaintenance'])->middleware('permission:rooms.manage')->name('maintenance.store');
         Route::patch('/{room}/maintenance/{maintenance}/resolve', [RoomController::class, 'resolveMaintenance'])->middleware('permission:rooms.manage')->name('maintenance.resolve');
@@ -89,6 +117,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/{guest}', [GuestController::class, 'show'])->middleware('permission:guests.view')->name('show');
         Route::get('/{guest}/edit', [GuestController::class, 'edit'])->middleware('permission:guests.manage')->name('edit');
         Route::put('/{guest}', [GuestController::class, 'update'])->middleware('permission:guests.manage')->name('update');
+        Route::delete('/{guest}', [GuestController::class, 'destroy'])->middleware('permission:guests.manage')->name('destroy');
         Route::post('/{guest}/documents', [GuestController::class, 'uploadDocument'])->middleware('permission:guests.manage')->name('documents.store');
         Route::get('/{guest}/documents/{type}', [GuestController::class, 'viewDocument'])->middleware('permission:guests.documents.view')->name('documents.view');
     });

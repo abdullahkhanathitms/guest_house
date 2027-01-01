@@ -16,6 +16,15 @@ class RolePermissionSeeder extends Seeder
             // Dashboard
             ['name' => 'View Dashboard', 'slug' => 'dashboard.view', 'module' => 'dashboard'],
 
+            // Hotels
+            ['name' => 'View Hotels', 'slug' => 'hotels.view', 'module' => 'hotels'],
+            ['name' => 'Manage Hotels', 'slug' => 'hotels.manage', 'module' => 'hotels'],
+
+            // Financial Ledger
+            ['name' => 'View Financial Ledger', 'slug' => 'ledger.view', 'module' => 'ledger'],
+            ['name' => 'Manage Financial Ledger', 'slug' => 'ledger.manage', 'module' => 'ledger'],
+            ['name' => 'Export Financial Ledger', 'slug' => 'ledger.export', 'module' => 'ledger'],
+
             // Bookings
             ['name' => 'View Bookings', 'slug' => 'bookings.view', 'module' => 'bookings'],
             ['name' => 'Create Bookings', 'slug' => 'bookings.create', 'module' => 'bookings'],
@@ -85,11 +94,13 @@ class RolePermissionSeeder extends Seeder
                 'is_system' => true,
                 'permissions' => [
                     'dashboard.view',
+                    'hotels.view', 'hotels.manage',
                     'bookings.view', 'bookings.create', 'bookings.edit', 'bookings.checkin_checkout', 'bookings.cancel',
                     'rooms.view', 'rooms.manage',
                     'guests.view', 'guests.manage', 'guests.documents.view',
                     'invoices.view', 'invoices.manage',
                     'payments.view', 'payments.manage', 'payments.refund',
+                    'ledger.view', 'ledger.manage', 'ledger.export',
                     'cash.view', 'cash.manage',
                     'expenses.view', 'expenses.manage',
                     'staff.view', 'staff.manage', 'staff.salary',
@@ -102,11 +113,13 @@ class RolePermissionSeeder extends Seeder
                 'is_system' => true,
                 'permissions' => [
                     'dashboard.view',
+                    'hotels.view',
                     'bookings.view', 'bookings.create', 'bookings.edit', 'bookings.checkin_checkout',
                     'rooms.view',
                     'guests.view', 'guests.manage', 'guests.documents.view',
                     'invoices.view', 'invoices.manage',
                     'payments.view', 'payments.manage',
+                    'ledger.view',
                     'cash.view', 'cash.manage',
                     'reports.police',
                 ],
@@ -117,10 +130,12 @@ class RolePermissionSeeder extends Seeder
                 'is_system' => true,
                 'permissions' => [
                     'dashboard.view',
+                    'hotels.view',
                     'bookings.view',
                     'guests.view',
                     'invoices.view', 'invoices.manage',
                     'payments.view', 'payments.manage', 'payments.refund',
+                    'ledger.view', 'ledger.manage', 'ledger.export',
                     'cash.view', 'cash.manage',
                     'expenses.view', 'expenses.manage', 'expenses.delete',
                     'staff.view', 'staff.salary',
